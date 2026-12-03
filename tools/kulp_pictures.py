@@ -879,7 +879,7 @@ def blit(tree, sp, x0, y0, k=1.0, cmap=None):
             Y = y0 + y
             if c in ".K" or not 0 <= Y < H:
                 continue
-            tree[X, Y] = np.array((cmap or {}).get(c, C[c])) * k
+            tree[X, Y] = np.array(cmap[c] if cmap and c in cmap else C[c]) * k
     return tree
 
 
@@ -1138,13 +1138,65 @@ def snowy_houses(t, st):
     return tree * fade, arch * fade, lv
 
 
+FISH = spr(["T..AA.", "TTAHKA", "T..AA."], 2)                   # facing right; K = the eye (shows the water)
+FISH_KINDS = [{"A": (1.0, 0.35, 0.0), "H": (0.9, 0.9, 0.9), "T": (1.0, 0.35, 0.0)},     # clownfish
+              {"A": (0.05, 0.2, 1.0), "H": (0.0, 0.05, 0.4), "T": (1.0, 0.75, 0.0)},    # blue tang
+              {"A": (1.0, 0.8, 0.0), "H": (1.0, 0.8, 0.0), "T": (1.0, 0.55, 0.0)},      # yellow tang
+              {"A": (0.6, 0.1, 1.0), "H": (1.0, 0.35, 0.7), "T": (0.6, 0.1, 1.0)}]      # angelfish
+
+
+def fish_tank(t, st):
+    """the tree becomes a fish tank (Anthony 2026-12-02): blue water with light rippling at the top,
+    sand and swaying seaweed at the bottom, bubbles, and tropical fish swimming both ways"""
+    if "fish" not in st:
+        st["fish"] = [[rng.uniform(-6, 12), y, rng.choice([-1, 1]) * rng.uniform(1.6, 3.2), k % 4, rng.uniform(0, 6.3)]
+                      for k, y in enumerate([8, 15, 22, 29, 36, 43])]
+        st["weed"] = [(1, 11, 0.0), (5, 8, 1.7), (9, 13, 3.1), (11, 7, 4.4)]
+        st["bub"] = []
+    h = yy[None, :, None] / H
+    tree = np.zeros((W, H, 3)) + np.array([0.0, 0.05, 0.25]) * (0.35 + 0.65 * h)       # deeper = darker
+    for x in range(W):                                                              # light rippling near the top
+        for y in range(H - 10, H):
+            tree[x, y] += np.array([0.1, 0.3, 0.45]) * ((y - (H - 10)) / 10) * max(0, math.sin(x * 1.3 + t * 2.1 + y * 0.5)) ** 4
+    tree[:, 0:2] = (0.35, 0.22, 0.06)                                               # sand
+    for x0, hh, ph in st["weed"]:                                                   # seaweed sways
+        for y in range(hh):
+            x = int(round(x0 + math.sin(t * 1.3 + ph + y * 0.35) * 0.8 * (y / hh)))
+            if 0 <= x < W:
+                tree[x, 2 + y] = np.array([0.02, 0.55, 0.1]) * (0.6 + 0.4 * (y % 2))
+    if rng.random() < 0.06:                                                         # bubbles from the bottom
+        st["bub"].append([float(rng.choice([1, 5, 9, 11])), 3.0])
+    for b in st["bub"]:
+        b[1] += 9 / FPS
+        b[0] += math.sin(b[1] * 0.8) * 0.04
+        bx, by = int(round(b[0])), int(b[1])
+        if 0 <= bx < W and by < H:
+            tree[bx, by] = (0.55, 0.75, 0.95)
+    st["bub"] = [b for b in st["bub"] if b[1] < H]
+    for f in st["fish"]:                                                            # the fish
+        f[0] += f[2] / FPS
+        if f[0] > W + 1 and f[2] > 0 or f[0] < -7 and f[2] < 0:                      # swam out: come back the other way
+            f[2] = -f[2]
+            f[3] = int(rng.integers(0, 4))
+        sp = FISH if f[2] > 0 else FISH[::-1]
+        blit(tree, sp, int(round(f[0])), int(round(f[1] + math.sin(t * 1.5 + f[4]) * 1.2)), 1.0, FISH_KINDS[f[3]])
+    fade = max(0, min(1, (20 - t) / 1.2)) * min(1, t / 0.8)
+    arch = np.zeros((3, 100, 3))
+    for a in range(3):
+        for i in range(100):
+            arch[a, i] = np.array([0.0, 0.25, 0.8]) * (0.35 + 0.35 * math.sin(i * 0.25 - t * 2 + a))
+    lv = [3 + 2 * math.sin(t * 0.9 + c) for c in range(6)]                          # house lights drift like water
+    lv[2] = 7
+    return tree * fade, arch * fade, lv
+
+
 PATTERNS = [(18, sweater, "knit"), (16, buffalo_plaid, "plaid"), (14, wrapping_paper, "paper"), (16, comet, "comet"),
             (16, gift_rain, "gifts"), (18, fireflies, "fireflies"), (16, ornament_drop, "ornaments"),
             (16, candy_cane_picture, "candy"), (16, bubbles, "bubbles"), (16, shooting_star, "shootingstar"),
             (18, swirl, "swirl"), (17.5, blobs, "blobs"),
             (18, smileys, "smileys"), (18, big_smileys, "bigsmiley"),
             (18, wreath, "wreath"), (18, cross_angels, "holy"), (18, manger, "nativity"), (18, reindeer_fly, "reindeer"),
-            (18, cat, "cat"), (18, black_cat, "blackcat"), (19, snowy_houses, "houses")]
+            (18, cat, "cat"), (18, black_cat, "blackcat"), (19, snowy_houses, "houses"), (20, fish_tank, "fishtank")]
 
 
 # ------------------------------------------------------------------ write the clips

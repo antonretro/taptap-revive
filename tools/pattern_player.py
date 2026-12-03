@@ -22,7 +22,7 @@ VARIANTS = {
     "purple": np.outer([0.6, 0.15, 1.0], _L) * 1.6,
 }
 KEEP_COLOURS = {"picture", "smileys", "bigsmiley", "cat", "blackcat", "holy", "nativity", "reindeer", "houses",
-                "story", "christmas", "cocoa", "decorating", "stacking", "unwrap", "wreath"}
+                "story", "christmas", "cocoa", "decorating", "stacking", "unwrap", "wreath", "fishtank"}
 ORIGINAL_CHANCE = 0.45
 FPS = 30
 XF = int(1.5 * FPS)
