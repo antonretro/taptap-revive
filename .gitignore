@@ -1,0 +1,15 @@
+# your own show, music and settings stay on your computer
+data/*
+!data/*.example.json
+relay_web/
+release/
+__pycache__/
+*.pyc
+*.mp3
+*.wav
+*.mid
+*.fseq
+*.exe
+*.tgz
+build/
+dist/

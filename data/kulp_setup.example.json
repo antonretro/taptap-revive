@@ -1,0 +1,13 @@
+{
+ "ports": [
+  {"port": 1, "prop": "tree1+2", "pixels": 100},
+  {"port": 2, "prop": "tree3+4", "pixels": 100},
+  {"port": 3, "prop": "tree5+6", "pixels": 100},
+  {"port": 4, "prop": "tree7+8", "pixels": 100},
+  {"port": 5, "prop": "tree9+10", "pixels": 100},
+  {"port": 6, "prop": "arches", "pixels": 300}
+ ],
+ "brightness": 30,
+ "auto": {"on": true, "every_min": 1, "show_on": "17:00", "show_off": "23:00",
+          "volume": 60, "quiet_from": "21:00", "music_until": "22:00"}
+}

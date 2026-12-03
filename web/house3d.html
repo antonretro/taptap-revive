@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D Christmas Light Show</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #060a1c;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+  #header {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+  .header-left, .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .card-bar {
+    background: rgba(22, 27, 46, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    background: #252e4d;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover {
+    background: #34406a;
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+  }
+  .btn.primary {
+    background: #1f8a4c;
+    border-color: #27ae60;
+  }
+  .btn.primary:hover {
+    background: #27ae60;
+  }
+  .btn.stop {
+    background: #8b2525;
+    border-color: #c0392b;
+  }
+  .btn.stop:hover {
+    background: #a93226;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(0,0,0,0.3);
+  }
+  .pill.ok {
+    color: #55efc4;
+    border: 1px solid rgba(85, 239, 196, 0.3);
+    background: rgba(85, 239, 196, 0.1);
+  }
+  .pill.muted {
+    color: #a8b2c9;
+    border: 1px solid rgba(168, 178, 201, 0.2);
+  }
+  .pill.warn {
+    color: #ffeaa7;
+    border: 1px solid rgba(255, 234, 167, 0.3);
+    background: rgba(255, 234, 167, 0.1);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+  
+  /* TapTap Channels Bar at Bottom */
+  #bottomBar {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 22, 38, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 10px 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 680px;
+    max-width: 90vw;
+  }
+  .channels-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  .ch-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+    transition: all 0.1s ease;
+  }
+  .ch-name {
+    font-size: 11px;
+    color: #a8b2c9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  .ch-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .ch-fill {
+    height: 100%;
+    width: 0%;
+    background: #ffcc00;
+    box-shadow: 0 0 8px #ffcc00;
+    transition: width 0.06s linear, background-color 0.15s ease;
+  }
+  .ch-val {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    margin-top: 3px;
+    color: #f4f7ff;
+  }
+
+  /* Progress & Timeline */
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: #a8b2c9;
+  }
+  .progress-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38d9c5, #74b9ff);
+    box-shadow: 0 0 8px #38d9c5;
+    border-radius: 3px;
+  }
+
+  /* Views helper */
+  #viewHelp {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.45);
+    z-index: 5;
+    pointer-events: none;
+    text-align: right;
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+
+<div id="header">
+  <div class="header-left">
+    <div class="card-bar">
+      <button id="btnPlay" class="btn primary">▶ Play on ShowBox</button>
+      <button id="btnStop" class="btn stop">⏹ Stop</button>
+      <select id="songSelect" style="background:#1a2138;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer">
+        <option value="Skating (ShowBox and TapTap and Pixels)" selected>Skating - Vince Guaraldi (ShowBox + TapTap + Pixels)</option>
+        <option value="Skating (TapTap)">Skating (TapTap AC Only)</option>
+      </select>
+    </div>
+
+    <div class="card-bar">
+      <div id="showboxPill" class="pill ok">
+        <span class="dot"></span>
+        <span>ShowBox 10.0.0.76 (Speaker · Relays Muted)</span>
+      </div>
+      <div id="taptapPill" class="pill ok">
+        <span class="dot"></span>
+        <span>TapTap 10.0.0.7 (6 TRIACs)</span>
+      </div>
+      <div id="pixelsPill" class="pill ok">
+        <span class="dot"></span>
+        <span id="pixelsText">RGB Pixels: 450 nodes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="card-bar">
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#a8b2c9;margin-right:4px">
+        Bloom <input id="bloomSlider" type="range" min="0" max="0.6" step="0.02" value="0.15" style="width:70px;accent-color:#38d9c5;cursor:pointer">
+      </label>
+      <button id="bDay" class="btn">☀️ Day/Night</button>
+      <button id="bRoofMode" class="btn">✨ Roof: Warm</button>
+      <button id="bViewFront" class="btn">🏡 Front</button>
+      <button id="bViewLawn" class="btn">🌲 Lawn</button>
+      <button id="bViewStreet" class="btn">🛣️ Street</button>
+      <a href="/web/live.html" class="btn" style="text-decoration:none">🎛️ 2D Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom TapTap Channels & Timeline Bar -->
+<div id="bottomBar">
+  <div class="timeline-row">
+    <span id="curTime" style="font-weight:700;color:#fff;min-width:35px">0:00</span>
+    <div class="progress-wrap" id="progWrap">
+      <div class="progress-bar" id="progBar"></div>
+    </div>
+    <span id="totalTime" style="min-width:35px">0:00</span>
+    <span id="statusText" style="margin-left:10px;font-weight:600;color:#38d9c5">Ready</span>
+  </div>
+
+  <div class="channels-row">
+    <div class="ch-box" id="chBox1">
+      <div class="ch-name">Ch 1: Roof & Star</div>
+      <div class="ch-bar"><div class="ch-fill" id="chFill1"></div></div>
+      <div class="ch-val" id="chVal1">0%</div>
+    </div>
+    <div class="ch-box" id="chBox2">
+      <div class="ch-name">Ch 2: Garage Roof</div>
+      <div class="ch-bar"><div class="ch-fill" id="chFill2"></div></div>
+      <div class="ch-val" id="chVal2">0%</div>
+    </div>
+    <div class="ch-box" id="chBox3">
+      <div class="ch-name">Ch 3: Bay Gable</div>
+      <div class="ch-bar"><div class="ch-fill" id="chFill3"></div></div>
+      <div class="ch-val" id="chVal3">0%</div>
+    </div>
+    <div class="ch-box" id="chBox4">
+      <div class="ch-name">Ch 4: Living Room</div>
+      <div class="ch-bar"><div class="ch-fill" id="chFill4"></div></div>
+      <div class="ch-val" id="chVal4">0%</div>
+    </div>
+    <div class="ch-box" id="chBox5">
+      <div class="ch-name">Ch 5: Office Window</div>
+      <div class="ch-bar"><div class="ch-fill" id="chFill5"></div></div>
+      <div class="ch-val" id="chVal5">0%</div>
+    </div>
+    <div class="ch-box" id="chBox6">
+      <div class="ch-name">Ch 6: Foyer Arch</div>
+      <div class="ch-bar"><div class="ch-fill" id="chFill6"></div></div>
+      <div class="ch-val" id="chVal6">0%</div>
+    </div>
+  </div>
+</div>
+
+<div id="viewHelp">Left click + drag: Rotate · Scroll: Zoom · Right click + drag: Pan</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------------- THREE.JS 3D HOUSE SCENE ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 3000);
+camera.position.set(30, 22, 92);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(2, 9, 8);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 12;
+controls.maxDistance = 260;
+
+// Camera Presets
+document.getElementById('bViewFront').onclick = () => {
+  camera.position.set(2, 16, 85);
+  controls.target.set(2, 9, 8);
+};
+document.getElementById('bViewLawn').onclick = () => {
+  camera.position.set(32, 12, 55);
+  controls.target.set(28, 6, 26);
+};
+document.getElementById('bViewStreet').onclick = () => {
+  camera.position.set(12, 18, 125);
+  controls.target.set(12, 10, 20);
+};
+
+// Textures
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+function brickCanvas(base, spread) {
+  return canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#d8cfbd'; g.fillRect(0, 0, w, h);
+    const rows = 8, bh = h / rows, bw = w / 4;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * bw / 2;
+      for (let i = -1; i < 5; i++) {
+        const v = Math.random() * spread - spread / 2;
+        g.fillStyle = `rgb(${base[0] + v | 0},${base[1] + v | 0},${base[2] + v | 0})`;
+        g.fillRect(i * bw + off + 2, r * bh + 2, bw - 4, bh - 4);
+      }
+    }
+  });
+}
+const tanBrick = brickCanvas([200, 184, 152], 26);
+const redBrick = brickCanvas([150, 92, 70], 30);
+const shingleTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#3f4246'; g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 16; r++) for (let i = 0; i < 12; i++) {
+    const v = 55 + Math.random() * 20;
+    g.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+    g.fillRect(i * 22 + (r % 2) * 11, r * 16, 21, 14);
+  }
+});
+const doorTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#545553'; g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    g.fillStyle = '#5f605e'; g.fillRect(c * 64 + 6, r * 64 + 6, 52, 52);
+    g.strokeStyle = '#3f403e'; g.lineWidth = 3; g.strokeRect(c * 64 + 6, r * 64 + 6, 52, 52);
+  }
+});
+function texMat(tex, rx, ry, extra = {}) {
+  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, ...extra });
+}
+const brick = (w, h) => texMat(tanBrick, w / 7, h / 2.6);
+
+// Materials
+const M = {
+  trim: new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.7 }),
+  roof: texMat(shingleTex, 4, 4, { side: THREE.DoubleSide }),
+  grass: new THREE.MeshStandardMaterial({ color: 0x4f8a35, roughness: 1 }),
+  grass2: new THREE.MeshStandardMaterial({ color: 0x45782f, roughness: 1 }),
+  asphalt: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.9 }),
+  road: new THREE.MeshStandardMaterial({ color: 0x3a3b3e, roughness: 0.95 }),
+  concrete: new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.95 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x2a3644, roughness: 0.2, metalness: 0.3, emissive: 0xffbf70, emissiveIntensity: 0 }),
+  frontDoor: new THREE.MeshStandardMaterial({ color: 0x1e3328, roughness: 0.6 }),
+  garageDoor: texMat(doorTex, 1, 1, { roughness: 0.8 }),
+  cedar: new THREE.MeshStandardMaterial({ color: 0x2f5a2a, roughness: 1 }),
+  bush: new THREE.MeshStandardMaterial({ color: 0x3e6e30, roughness: 1 }),
+  bushRed: new THREE.MeshStandardMaterial({ color: 0x8a2a35, roughness: 1 }),
+  trunk: new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 1 }),
+  car: new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.3, metalness: 0.2 }),
+  carGlass: new THREE.MeshStandardMaterial({ color: 0x151a20, roughness: 0.1, metalness: 0.5 }),
+  tire: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 }),
+  frame: new THREE.MeshStandardMaterial({ color: 0x1c3a1c, roughness: 0.6 }),
+  pole: new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.6, roughness: 0.4 }),
+};
+
+function boxAt(x0, x1, y0, y1, z0, z1, mat, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m;
+}
+function triGeo(verts) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  const uv = []; for (let i = 0; i < verts.length; i += 3) uv.push(verts[i] / 8, (verts[i + 1] + verts[i + 2]) / 8);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g;
+}
+const quad = (a, b, c, d) => [...a, ...b, ...c, ...a, ...c, ...d];
+function addMesh(geo, mat) { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
+
+function hipRoof(x0, x1, z0, z1, y, rise) {
+  const hd = (z1 - z0) / 2, zm = (z0 + z1) / 2;
+  const r0 = [x0 + hd, y + rise, zm], r1 = [x1 - hd, y + rise, zm];
+  const a = [x0, y, z1], b = [x1, y, z1], c = [x1, y, z0], d = [x0, y, z0];
+  addMesh(triGeo([...quad(a, b, r1, r0), ...quad(c, d, r0, r1), ...d, ...a, ...r0, ...b, ...c, ...r1]), M.roof);
+  return { a, b, c, d, r0, r1 };
+}
+function gableRoof(x0, x1, z0, z1, y, rise) {
+  const xm = (x0 + x1) / 2;
+  const L0 = [x0, y, z1], R0 = [xm, y + rise, z1], L1 = [x0, y, z0], R1 = [xm, y + rise, z0];
+  const r0 = [x1, y, z1], r1 = [x1, y, z0];
+  addMesh(triGeo([...quad(L0, R0, R1, L1), ...quad(R0, r0, r1, R1)]), M.roof);
+  return { xm };
+}
+function gableWall(x0, x1, y, rise, z) {
+  const xm = (x0 + x1) / 2, g = triGeo([x0, y, z, x1, y, z, xm, y + rise, z]);
+  addMesh(g, brick(x1 - x0, rise));
+}
+
+// Ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), M.grass2);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+boxAt(2, 46, 0, 0.12, 6, 40, M.grass, false);                // front lawn
+boxAt(-21, 2, 0, 0.1, 22, 40, M.asphalt, false);              // driveway
+boxAt(9.5, 14.5, 0, 0.16, 13, 40, M.concrete, false);         // walkway
+boxAt(-120, 140, 0, 0.18, 41, 46, M.concrete, false);         // sidewalk
+boxAt(-120, 140, 0, 0.05, 48, 90, M.road, false);             // street
+boxAt(-120, 140, 0, 0.4, 47.4, 48, M.concrete, false);        // curb
+
+// Main house (2 storeys)
+boxAt(-18, 28, 0, 19, -24, 6, brick(46, 19));
+boxAt(6, 18, 0, 19, 4, 10, brick(12, 19));                    // bay gable
+boxAt(-18.2, 28.2, 18.4, 19, -24.2, 6.2, M.trim);
+boxAt(5.8, 18.2, 18.4, 19, 4, 10.2, M.trim);
+hipRoof(-19, 29, -25, 7, 19, 8);
+gableRoof(5, 19, -5, 11, 19, 6);
+gableWall(6, 18, 19, 5.2, 10.01);
+boxAt(18, 28.5, 9.5, 10, 6, 8.5, M.trim);
+
+// Double Garage
+boxAt(-20, 2, 0, 9, 0, 22, brick(22, 9));
+boxAt(-20.2, 2.2, 8.5, 9, 0, 22.2, M.trim);
+gableRoof(-21, 3, -1, 23, 9, 5.5);
+gableWall(-20, 2, 9, 5, 22.01);
+for (const [x0, x1] of [[-18, -10], [-8, 0]]) {
+  boxAt(x0 - 0.4, x1 + 0.4, 0, 7.9, 22, 22.25, M.trim);
+  boxAt(x0, x1, 0.05, 7.5, 22.1, 22.35, M.garageDoor);
+}
+for (const x of [-19.2, 1.2]) boxAt(x - 0.3, x + 0.3, 6, 7, 22, 22.6, new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffcc77, emissiveIntensity: 0.6 }));
+
+// Windows
+const glassMeshes = [];
+function windowAt(cx, y0, w, h, z, cols = 2) {
+  boxAt(cx - w / 2 - 0.35, cx + w / 2 + 0.35, y0 - 0.35, y0 + h + 0.35, z, z + 0.25, M.trim);
+  glassMeshes.push(boxAt(cx - w / 2, cx + w / 2, y0, y0 + h, z, z + 0.32, M.glass, false));
+  for (let i = 1; i < cols; i++) { const x = cx - w / 2 + (w / cols) * i; boxAt(x - 0.08, x + 0.08, y0, y0 + h, z, z + 0.38, M.trim, false); }
+  boxAt(cx - w / 2, cx + w / 2, y0 + h * 0.5 - 0.08, y0 + h * 0.5 + 0.08, z, z + 0.38, M.trim, false);
+}
+function archWindow(cx, y0, w, h, z) {
+  windowAt(cx, y0, w, h, z, 3);
+  const r = w / 2;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.4, 32, 1, 0, Math.PI), M.trim);
+  ring.position.set(cx, y0 + h + 0.3, z + 0.3); scene.add(ring);
+  const fan = new THREE.Mesh(new THREE.CircleGeometry(r, 32, 0, Math.PI), M.glass);
+  fan.position.set(cx, y0 + h + 0.3, z + 0.32); scene.add(fan); glassMeshes.push(fan);
+  for (let i = 1; i < 4; i++) {
+    const a = Math.PI * i / 4, bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, r, 0.1), M.trim);
+    bar.position.set(cx + Math.cos(a) * r / 2, y0 + h + 0.3 + Math.sin(a) * r / 2, z + 0.36);
+    bar.rotation.z = a - Math.PI / 2; scene.add(bar);
+  }
+  boxAt(cx - r, cx + r, y0 + h + 0.2, y0 + h + 0.4, z, z + 0.38, M.trim, false);
+}
+archWindow(12, 11, 6.4, 4.2, 10);          // Bay Arched Foyer Window (TapTap Ch 6)
+windowAt(-3, 14.4, 4, 3.6, 6, 2);          // Office Window (TapTap Ch 5)
+windowAt(3.8, 3, 1.6, 4.5, 6, 1);
+windowAt(20.3, 2.3, 1.8, 6.5, 6, 1);
+windowAt(20.3, 11.5, 1.8, 5.5, 6, 1);
+windowAt(25, 11.6, 4, 5, 6, 2);
+windowAt(25, 2.6, 4.4, 5.8, 6, 2);         // Living Room Window (TapTap Ch 4)
+
+// Doors & steps
+boxAt(9.4, 14.6, 2.1, 10.2, 10, 10.25, M.trim);
+boxAt(9.8, 11.95, 2.1, 9.8, 10.1, 10.35, M.frontDoor);
+boxAt(12.05, 14.2, 2.1, 9.8, 10.1, 10.35, M.frontDoor);
+boxAt(8.4, 15.6, 0, 2.1, 10, 11.4, M.concrete);
+boxAt(8.4, 15.6, 0, 1.4, 11.4, 12.4, M.concrete);
+boxAt(8.4, 15.6, 0, 0.7, 12.4, 13.4, M.concrete);
+
+// Trees & Shrubs
+function cedar(x, z, h, r) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), M.cedar);
+  m.position.set(x, h / 2, z); m.castShadow = true; scene.add(m);
+}
+cedar(-24, 4, 18, 3.4); cedar(-23.5, 11, 20, 3.6); cedar(-23, 18, 17, 3.2);
+function bush(x, z, r, mat = M.bush) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), mat);
+  m.position.set(x, r * 0.6, z); m.scale.y = 0.75; m.castShadow = true; scene.add(m);
+}
+bush(22, 11.5, 2.6); bush(26, 11, 2.2, M.bushRed); bush(18.5, 12, 1.5); bush(6.5, 12.5, 1.2, M.bushRed);
+
+// ================= LIGHTING PROPS & BULBS =================
+const bulbs = [];
+function addString(pts, spacing, kind, extra = {}) {
+  let total = 0; const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = new THREE.Vector3(...pts[i]), b = new THREE.Vector3(...pts[i + 1]);
+    segs.push([a, b, a.distanceTo(b)]); total += a.distanceTo(b);
+  }
+  let run = 0;
+  for (const [a, b, len] of segs) {
+    const n = Math.max(1, Math.round(len / spacing));
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      bulbs.push({ p: a.clone().lerp(b, t), kind, u: (run + len * t) / total, i: bulbs.length, ...extra });
+    }
+    run += len;
+  }
+  bulbs.push({ p: segs.at(-1)[1].clone(), kind, u: 1, i: bulbs.length, ...extra });
+}
+
+const o = 0.25, E = 19.1;
+// AC 1: House Roof (TapTap Channel 1)
+addString([[-19 - o, E, 7 + o], [5, E, 7 + o]], 0.9, 'roof', { acCh: 0 });
+addString([[19, E, 7 + o], [29 + o, E, 7 + o]], 0.9, 'roof', { acCh: 0 });
+
+// AC 2: Garage Roof (TapTap Channel 2)
+addString([[-21 - o, 9.1, 6], [-21 - o, 9.1, 23 + o], [-9, 14.65, 23 + o], [3 + o, 9.1, 23 + o], [3 + o, 9.1, 6]], 0.8, 'garage', { acCh: 1 });
+addString([[-9, 14.7, 23], [-9, 14.7, 6]], 0.8, 'garage', { acCh: 1 });
+
+// AC 3: Bay Gable / Eave Bulbs (TapTap Channel 3)
+addString([[5 - o, E, 7], [5 - o, E, 11 + o], [12, 25.2, 11 + o], [19 + o, E, 11 + o], [19 + o, E, 7]], 0.8, 'roof', { acCh: 2 });
+
+// AC 4: Living Room Window (TapTap Channel 4)
+const rect = (x0, x1, y0, y1, z) => [[x0, y0, z], [x0, y1, z], [x1, y1, z], [x1, y0, z], [x0, y0, z]];
+addString(rect(22.3, 27.7, 1.8, 9.2, 6.6), 0.6, 'win', { acCh: 3 });
+
+// AC 5: Office Window (TapTap Channel 5)
+addString(rect(-5.4, -0.6, 13.6, 18.6, 6.6), 0.6, 'win', { acCh: 4 });
+
+// AC 6: Arched Foyer Window (TapTap Channel 6)
+{
+  const p = [[8.4, 10.6, 10.6]];
+  for (let k = 0; k <= 20; k++) {
+    const a = Math.PI - Math.PI * k / 20;
+    p.push([12 + Math.cos(a) * 3.6, 15.5 + Math.sin(a) * 3.6, 10.6]);
+  }
+  p.push([15.6, 10.6, 10.6]);
+  addString(p, 0.5, 'win', { acCh: 5 });
+}
+
+// 3 SMART PIXEL ARCHES (50 pixels each = 150 pixels)
+const archNodes = [[], [], []];
+const archX = [21, 27.5, 34];
+archX.forEach((cx, ai) => {
+  const z = 35, R = 2.7;
+  const arc = (r) => {
+    const p = [];
+    for (let k = 0; k <= 40; k++) {
+      const a = Math.PI * k / 40;
+      p.push(new THREE.Vector3(cx - Math.cos(a) * r, 0.15 + Math.sin(a) * r, z));
+    }
+    return new THREE.CatmullRomCurve3(p);
+  };
+  const outer = arc(R), inner = arc(R - 0.45);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(outer, 60, 0.08, 6), M.frame));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(inner, 60, 0.08, 6), M.frame));
+  for (let k = 0; k < 50; k++) {
+    const p = k < 25 ? outer.getPointAt(k / 24) : inner.getPointAt(1 - (k - 25) / 24);
+    const bulbIdx = bulbs.length;
+    bulbs.push({ p, kind: 'arch', arch: ai, nodeIdx: k, u: k / 49, i: bulbIdx });
+    archNodes[ai].push(bulbIdx);
+  }
+});
+
+// 12-FT SMART PIXEL MEGATREE (6 strings x 50 = 300 pixels across 12 drops)
+const treeNodes = [];
+const TX = 30, TZ = 24, TH = 12, TR = 5.5, STRANDS = 12;
+{
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, TH, 8), M.pole);
+  pole.position.set(TX, TH / 2, TZ); scene.add(pole);
+
+  const fp = [];
+  for (let l = 0; l < STRANDS; l++) fp.push(TX - TR + (2 * TR) * l / (STRANDS - 1), 0.1, TZ - 0.15, TX, TH, TZ - 0.15);
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3));
+  scene.add(new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: 0x6b4a2b })));
+
+  for (let s = 0; s < 6; s++) {
+    for (let k = 0; k < 50; k++) {
+      const strand = s * 2 + (k < 25 ? 0 : 1);
+      const base = new THREE.Vector3(TX - TR + (2 * TR) * strand / (STRANDS - 1), 0.4, TZ);
+      // Reach 100% all the way to the grass with the 100-pixel strings!
+      const up = (k < 25 ? (k / 24) : ((49 - k) / 24)) * 0.94 + 0.04;
+      const p = base.lerp(new THREE.Vector3(TX, TH - 0.3, TZ), up);
+      const bulbIdx = bulbs.length;
+      bulbs.push({ p, kind: 'tree', strand, s, k, u: 1 - up, i: bulbIdx });
+      treeNodes.push(bulbIdx);
+    }
+  }
+
+  // AC Topper Star (Plugged into TapTap Channel 1 / AC Star)
+  const sh = new THREE.Shape();
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 ? 0.5 : 1.2, a = Math.PI / 2 + k * Math.PI / 5;
+    k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const starMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.4, 0.8), toneMapped: false });
+  const starMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.25, bevelEnabled: false }), starMat);
+  starMesh.position.set(TX, TH + 1, TZ);
+  scene.add(starMesh);
+  window.__starMesh = starMesh;
+  window.__starMat = starMat;
+}
+
+// Instanced Mesh for all bulbs
+const bulbMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), bulbs.length);
+const mtx = new THREE.Matrix4();
+bulbs.forEach((b, i) => {
+  mtx.makeTranslation(b.p.x, b.p.y, b.p.z);
+  bulbMesh.setMatrixAt(i, mtx);
+  bulbMesh.setColorAt(i, new THREE.Color(0.2, 0.2, 0.2));
+});
+scene.add(bulbMesh);
+
+// Ambient Glow Pointlights
+const glow = {
+  tree: new THREE.PointLight(0x00ffff, 80, 45, 1.6),
+  roof: new THREE.PointLight(0xffc070, 80, 60, 1.6),
+  garage: new THREE.PointLight(0xffc070, 60, 40, 1.6),
+  arch: new THREE.PointLight(0xff00ff, 50, 30, 1.6),
+};
+glow.tree.position.set(TX, 6, TZ + 3);
+glow.roof.position.set(8, 21, 18);
+glow.garage.position.set(-9, 6, 28);
+glow.arch.position.set(27.5, 4, 38);
+Object.values(glow).forEach(l => scene.add(l));
+
+// Sky, Lighting & Post-Processing
+const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x3a4a2a, 1);
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(-60, 90, 80); sun.castShadow = true;
+scene.add(hemi, sun);
+
+const starsGeo = new THREE.BufferGeometry(), sp = [];
+for (let i = 0; i < 1500; i++) {
+  const v = new THREE.Vector3().randomDirection();
+  if (v.y < 0.05) v.y = Math.abs(v.y) + 0.05;
+  v.multiplyScalar(1200); sp.push(v.x, v.y, v.z);
+}
+starsGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false }));
+scene.add(stars);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.15, 0.2, 0.85);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+let night = true, roofMode = 'warm';
+function applyTime() {
+  if (night) {
+    scene.background = new THREE.Color(0x060a1c);
+    scene.fog = new THREE.Fog(0x060a1c, 150, 500);
+    hemi.intensity = 0.12; sun.intensity = 0.25; sun.color.set(0x8aa0ff); stars.visible = true;
+    M.glass.emissiveIntensity = 0.55; bloom.strength = +bloomSlider.value;
+  } else {
+    scene.background = new THREE.Color(0xa9c4e0);
+    scene.fog = new THREE.Fog(0xa9c4e0, 200, 700);
+    hemi.intensity = 1.1; sun.intensity = 2.2; sun.color.set(0xffffff); stars.visible = false;
+    M.glass.emissiveIntensity = 0; bloom.strength = +bloomSlider.value * 0.5;
+  }
+}
+applyTime();
+
+document.getElementById('bDay').onclick = () => { night = !night; applyTime(); };
+const bloomSlider = document.getElementById('bloomSlider');
+bloomSlider.oninput = () => {
+  bloom.strength = night ? +bloomSlider.value : +bloomSlider.value * 0.5;
+};
+
+document.getElementById('bRoofMode').onclick = e => {
+  roofMode = roofMode === 'warm' ? 'color' : 'warm';
+  e.target.textContent = roofMode === 'warm' ? '✨ Roof: Warm' : '🌈 Roof: Color';
+};
+
+// ---------------- HARDWARE INTEGRATION: TAPTAP & SHOWBOX ----------------
+const taptapChannels = [0, 0, 0, 0, 0, 0]; // Ch 1 to 6
+let pixelHeader = null;
+let pixelStream = null;
+let currentShow = null;
+let isPlaying = false;
+let showPosMs = 0;
+let showDurationMs = 147050; // Skating default
+
+const btnPlay = document.getElementById('btnPlay');
+const btnStop = document.getElementById('btnStop');
+const songSelect = document.getElementById('songSelect');
+const statusText = document.getElementById('statusText');
+const curTimeEl = document.getElementById('curTime');
+const totalTimeEl = document.getElementById('totalTime');
+const progBar = document.getElementById('progBar');
+
+const chFills = [
+  document.getElementById('chFill1'),
+  document.getElementById('chFill2'),
+  document.getElementById('chFill3'),
+  document.getElementById('chFill4'),
+  document.getElementById('chFill5'),
+  document.getElementById('chFill6')
+];
+const chVals = [
+  document.getElementById('chVal1'),
+  document.getElementById('chVal2'),
+  document.getElementById('chVal3'),
+  document.getElementById('chVal4'),
+  document.getElementById('chVal5'),
+  document.getElementById('chVal6')
+];
+
+const fmtTime = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+};
+
+// Load Real RGB Pixel Stream
+async function loadPixelStream(showName) {
+  try {
+    const res = await fetch(`/api/shows/${encodeURIComponent(showName)}/pixels`);
+    if (!res.ok) return;
+    const buf = await res.arrayBuffer();
+    const dv = new DataView(buf);
+    const magic = String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3));
+    if (magic !== 'PIXX') return;
+    const steps = dv.getUint32(4, true);
+    const stepMs = dv.getUint16(8, true);
+    const bytesPerStep = dv.getUint16(10, true);
+    pixelHeader = { steps, stepMs, bytesPerStep };
+    pixelStream = new Uint8Array(buf, 12);
+    document.getElementById('pixelsText').textContent = `RGB Pixels: 450 nodes (${steps} frames @ ${stepMs}ms)`;
+  } catch (e) {
+    console.error('Failed to load pixels:', e);
+  }
+}
+loadPixelStream('Skating');
+
+// Play on ShowBox Speaker & TapTap Box
+btnPlay.onclick = async () => {
+  btnPlay.disabled = true;
+  statusText.textContent = 'Connecting to ShowBox...';
+  try {
+    const res = await fetch('/api/showbox/play', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: songSelect.value })
+    });
+    const d = await res.json();
+    if (d.ok) {
+      statusText.textContent = 'Playing on ShowBox Speaker';
+      btnPlay.textContent = '⏸ Pause';
+      btnPlay.classList.remove('primary');
+      btnPlay.classList.add('warn');
+    }
+  } catch (err) {
+    statusText.textContent = 'Error connecting to ShowBox';
+  } finally {
+    btnPlay.disabled = false;
+  }
+};
+
+// Stop Playback
+btnStop.onclick = async () => {
+  btnStop.disabled = true;
+  try {
+    await fetch('/api/showbox/stop', { method: 'POST' });
+    statusText.textContent = 'Stopped';
+    btnPlay.textContent = '▶ Play on ShowBox';
+    btnPlay.classList.remove('warn');
+    btnPlay.classList.add('primary');
+  } catch (err) {}
+  btnStop.disabled = false;
+};
+
+// Real-Time Server Polling (20 Hz)
+async function pollServer() {
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) throw new Error('Status error');
+    const s = await res.json();
+    
+    isPlaying = s.showbox_playing || s.playing;
+    showPosMs = s.pos_ms || 0;
+    
+    // Update play button text
+    if (isPlaying) {
+      btnPlay.textContent = '⏸ Pause';
+      btnPlay.classList.remove('primary');
+      btnPlay.classList.add('warn');
+      statusText.textContent = 'ShowBox Audio + TapTap Live';
+    } else {
+      btnPlay.textContent = '▶ Play on ShowBox';
+      btnPlay.classList.remove('warn');
+      btnPlay.classList.add('primary');
+      if (statusText.textContent.includes('ShowBox Audio')) {
+        statusText.textContent = 'Idle';
+      }
+    }
+
+    // Update TapTap Channels from server sent.taptap1
+    if (s.sent && s.sent.taptap1) {
+      const raw = s.sent.taptap1;
+      for (let c = 0; c < 6; c++) {
+        // TapTap levels can be 0..10 or 0..255
+        const val = raw[c] || 0;
+        const norm = val > 10 ? val / 255 : val / 10;
+        taptapChannels[c] = norm;
+        chFills[c].style.width = Math.round(norm * 100) + '%';
+        chVals[c].textContent = Math.round(norm * 100) + '%';
+        
+        // Dynamic glow on UI box
+        if (norm > 0.05) {
+          chFills[c].style.backgroundColor = norm > 0.6 ? '#55efc4' : '#ffeaa7';
+          chFills[c].style.boxShadow = '0 0 10px ' + (norm > 0.6 ? '#55efc4' : '#ffeaa7');
+        } else {
+          chFills[c].style.backgroundColor = 'transparent';
+          chFills[c].style.boxShadow = 'none';
+        }
+      }
+    }
+
+    // Timeline update
+    curTimeEl.textContent = fmtTime(showPosMs);
+    totalTimeEl.textContent = fmtTime(showDurationMs);
+    progBar.style.width = Math.min(100, (showPosMs / showDurationMs) * 100) + '%';
+  } catch (e) {
+    // server unreachable
+  }
+}
+setInterval(pollServer, 50);
+
+// ---------------- 3D LIGHT UPDATE LOOP (60 FPS) ----------------
+const col = new THREE.Color();
+const WARM = new THREE.Color(1.5, 1.2, 0.7);
+const PAL = [0xff1a1a, 0x18e040, 0x2050ff, 0xff9a10, 0xffe020].map(h => new THREE.Color(h));
+
+function updateSceneLights(timeSec) {
+  // 1. Calculate current pixel frame from playback position
+  let step = 0;
+  if (pixelHeader && pixelStream && isPlaying) {
+    step = Math.min(pixelHeader.steps - 1, Math.floor(showPosMs / pixelHeader.stepMs));
+  }
+  const pixelOffset = step * (pixelHeader ? pixelHeader.bytesPerStep : 1353);
+
+  // 2. Update Bulbs
+  for (let i = 0; i < bulbs.length; i++) {
+    const b = bulbs[i];
+    
+    // --- SMART PIXEL ARCHES (0..149 in pixelStream) ---
+    if (b.kind === 'arch') {
+      if (isPlaying && pixelStream) {
+        // Arch ai (0..2), nodeIdx (0..49)
+        const o = pixelOffset + (b.arch * 150 + b.nodeIdx * 3);
+        const r = pixelStream[o] / 120;
+        const g = pixelStream[o + 1] / 120;
+        const bl = pixelStream[o + 2] / 120;
+        if (r + g + bl > 0.05) {
+          col.setRGB(r * 1.3, g * 1.3, bl * 1.3);
+        } else {
+          col.setRGB(0.08, 0.08, 0.08);
+        }
+      } else {
+        // Demo idle pattern
+        const h = (((b.u * 2 - timeSec * 0.4 + b.arch * 0.2) % 1) + 1) % 1;
+        col.setHSL(h, 1, 0.5).multiplyScalar(1.2);
+      }
+      bulbMesh.setColorAt(i, col);
+    }
+    
+    // --- SMART PIXEL MEGATREE (450..1349 in pixelStream) ---
+    else if (b.kind === 'tree') {
+      if (isPlaying && pixelStream) {
+        // String s (0..5), pixel k (0..49) -> 300 pixels
+        const treePxIdx = b.s * 50 + b.k;
+        const o = pixelOffset + 450 + treePxIdx * 3;
+        const r = pixelStream[o] / 120;
+        const g = pixelStream[o + 1] / 120;
+        const bl = pixelStream[o + 2] / 120;
+        if (r + g + bl > 0.05) {
+          col.setRGB(r * 1.3, g * 1.3, bl * 1.3);
+        } else {
+          col.setRGB(0.08, 0.08, 0.08);
+        }
+      } else {
+        // Demo idle wave
+        const h = (((b.strand / STRANDS + timeSec * 0.1) % 1) + 1) % 1;
+        const wave = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(b.u * 10 - timeSec * 4)), 2);
+        col.setHSL(h, 1, 0.5).multiplyScalar(1.3 * wave);
+      }
+      bulbMesh.setColorAt(i, col);
+    }
+
+    // --- AC LIGHT STRINGS: POWERED BY TAPTAP 6 TRIACS ---
+    else if (b.acCh !== undefined) {
+      const level = taptapChannels[b.acCh]; // 0.0 to 1.0
+      if (isPlaying) {
+        if (roofMode === 'color') {
+          col.copy(PAL[i % PAL.length]).multiplyScalar(level * 1.4);
+        } else {
+          col.copy(WARM).multiplyScalar(level * 1.3);
+        }
+        if (level < 0.03) col.setRGB(0.06, 0.06, 0.06);
+      } else {
+        // Idle warm twinkle
+        const tw = 0.8 + 0.2 * Math.sin(timeSec * 2 + i * 1.5);
+        col.copy(WARM).multiplyScalar(0.7 * tw);
+      }
+      bulbMesh.setColorAt(i, col);
+    }
+  }
+  bulbMesh.instanceColor.needsUpdate = true;
+
+  // 3. Tree Topper Star (TapTap Channel 1 + Pixel Star byte)
+  if (window.__starMesh && window.__starMat) {
+    const starLevel = Math.max(taptapChannels[0], isPlaying && pixelStream && pixelStream[pixelOffset + 1350] > 10 ? 1 : 0);
+    if (isPlaying) {
+      window.__starMesh.visible = starLevel > 0.05;
+      window.__starMat.color.setRGB(3 * starLevel, 2.5 * starLevel, 1.2 * starLevel);
+    } else {
+      window.__starMesh.visible = true;
+      window.__starMat.color.setRGB(2.5, 2.0, 0.9);
+    }
+    window.__starMesh.rotation.y = timeSec * 0.8;
+  }
+
+  // 4. House Ambient Glow Pointlights
+  glow.roof.intensity = isPlaying ? (taptapChannels[0] * 35 + taptapChannels[2] * 20) : 25;
+  glow.garage.intensity = isPlaying ? (taptapChannels[1] * 30) : 20;
+  glow.tree.intensity = isPlaying ? 35 : 25;
+  glow.arch.intensity = isPlaying ? 25 : 15;
+}
+
+// Render Loop
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+  bloom.setSize(innerWidth / 2, innerHeight / 2);
+});
+
+const clk = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = clk.getElapsedTime();
+  updateSceneLights(t);
+  controls.update();
+  composer.render();
+});
+</script>
+</body>
+</html>

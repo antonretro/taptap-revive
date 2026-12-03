@@ -1,0 +1,4 @@
+# optional: "Compose from MIDI" and "Improve" (audio -> notes). Install into a separate venv:
+#   python -m venv .venv-midi
+#   .venv-midi/Scripts/python -m pip install basic-pitch --no-deps
+#   .venv-midi/Scripts/python -m pip install librosa mir_eval pretty_midi "resampy<0.4.3" scipy scikit-learn onnxruntime typing_extensions "setuptools<81"

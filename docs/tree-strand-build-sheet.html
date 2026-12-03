@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree strand build sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workshop build sheet - plain, exact, numbers you can trust with a tape measure.
+   IDEA: a blueprint pinned on the garage wall next to the roll of strip.
+   PICTURE: one strip drawn to scale-ish, every hole counted, hook / pixels / screws / cut marked.
+   COLOUR and TYPE: blueprint navy ground, chalk-white lines, amber for pixels, red for the cut; Archivo.
+   LAYOUT: finding + strip diagram first, then tree overview, steps, pusher, numbers. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0d1b33);--paper:light-dark(#ffffff,#12244a);--ink:light-dark(#0d1b33,#e8eefc);--soft:light-dark(#53617d,#9fb0d4);--line:light-dark(#c9d3e6,#2b4377);--amber:#ffab1a;--red:#e8343f;--teal:#1fa88f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px;font-weight:800}
+.lead{font-size:18px;color:var(--soft);max-width:62ch;margin:0}
+.lead b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;margin-top:26px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig svg{width:100%;height:auto;display:block}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font:600 14px "Archivo Narrow",sans-serif;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+ol{margin:0;padding-left:22px}ol li{margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+svg text{font-family:"Archivo Narrow",sans-serif}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Every other hole, 50 pixels, cut after hole 103</h1>
+  <p class="lead">One tree strand = a strip about <b>103 in (8 ft 7 in)</b> long: 2 spare holes on top (hook in hole 1), 50 pixels 2 in apart, 2 spare holes at the bottom. The pixels cover about <b>8 ft 2 in</b> of the tree. Build <b>one test strand without cutting</b> first.</p>
+
+
+
+  <div class="card fig" style="margin-top:22px" id="wiring">
+    <h2>Wiring a pixel string to a Kulp port</h2>
+    <svg viewBox="0 0 900 360" role="img" aria-label="Pixel wires to the Kulp's green connector">
+      <g font-size="16" fill="currentColor">
+        <!-- green connector -->
+        <rect x="560" y="70" width="230" height="220" rx="12" fill="#1d7a3a" stroke="#0f4f24" stroke-width="3"/>
+        <text x="675" y="58" text-anchor="middle" font-weight="700">Kulp green connector (one port)</text>
+        <!-- screws -->
+        <g>
+          <circle cx="740" cy="120" r="16" fill="#cfd6df" stroke="#555"/><path d="M730 120 h20" stroke="#555" stroke-width="3"/>
+          <circle cx="740" cy="180" r="16" fill="#cfd6df" stroke="#555"/><path d="M730 180 h20" stroke="#555" stroke-width="3"/>
+          <circle cx="740" cy="240" r="16" fill="#cfd6df" stroke="#555"/><path d="M730 240 h20" stroke="#555" stroke-width="3"/>
+        </g>
+        <!-- wire holes -->
+        <rect x="575" y="106" width="34" height="28" rx="4" fill="#0b3a1b"/>
+        <rect x="575" y="166" width="34" height="28" rx="4" fill="#0b3a1b"/>
+        <rect x="575" y="226" width="34" height="28" rx="4" fill="#0b3a1b"/>
+        <!-- labels printed on the board -->
+        <text x="650" y="127" font-weight="800" font-size="20" fill="#fff">V</text>
+        <text x="650" y="187" font-weight="800" font-size="20" fill="#fff">D</text>
+        <text x="650" y="247" font-weight="800" font-size="20" fill="#fff">G</text>
+        <!-- wires -->
+        <path d="M90 120 C 300 120, 400 120, 590 120" stroke="#e8343f" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M90 180 C 300 180, 400 180, 590 180" stroke="#22b14c" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M90 240 C 300 240, 400 240, 590 240" stroke="#222" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M90 240 C 300 240, 400 240, 590 240" stroke="#666" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+        <!-- pigtail plug -->
+        <rect x="40" y="96" width="60" height="168" rx="10" fill="#2a2a2a"/>
+        <text x="70" y="290" text-anchor="middle" font-size="14">pixel string</text>
+        <text x="70" y="308" text-anchor="middle" font-size="14">(plug end)</text>
+        <!-- wire names -->
+        <text x="200" y="106" font-weight="700">RED</text><text x="250" y="106" opacity=".8">+12 V power</text>
+        <text x="200" y="166" font-weight="700">GREEN or WHITE</text><text x="345" y="166" opacity=".8">data</text>
+        <text x="200" y="226" font-weight="700">BLACK or BLUE</text><text x="335" y="226" opacity=".8">ground</text>
+        <!-- arrows to letters -->
+        <text x="810" y="127" font-weight="700">V = power</text>
+        <text x="810" y="187" font-weight="700">D = data</text>
+        <text x="810" y="247" font-weight="700">G = ground</text>
+      </g>
+    </svg>
+    <div class="key">
+      <span><i class="dot" style="background:#e8343f"></i>red → V (also written V+, +, 12V)</span>
+      <span><i class="dot" style="background:#22b14c"></i>green / white → D (also DAT, DATA, DO)</span>
+      <span><i class="dot" style="background:#222"></i>black / blue → G (also GND, −)</span>
+    </div>
+    <p class="note"><b>Match by the letters printed next to each hole, not by position</b> &mdash; the order on your board may be different from this drawing.
+      Power off while wiring. Strip about 6 mm of insulation, push the wire all the way in, tighten the screw, then tug gently.
+      Never put the red wire in D: 12 V on the data line can kill the first pixel or the port.
+      If your connector shows other letters (like S, N or a second G), send Claude a photo first.</p>
+  </div>
+  <div class="card fig" style="margin-top:22px">
+    <h2>How a pixel goes in (side view)</h2>
+    <svg viewBox="0 0 900 330" role="img" aria-label="Pixel going into the strip, three steps">
+      <defs>
+        <g id="px">
+          <!-- wire -->
+          <path d="M-150 0 H-62" stroke="#222" stroke-width="7" fill="none"/>
+          <path d="M-150 0 H-62" stroke="#555" stroke-width="3" fill="none"/>
+          <!-- body (wide back part with flange) -->
+          <rect x="-64" y="-17" width="40" height="34" rx="4" fill="#3a3a3a"/>
+          <rect x="-26" y="-21" width="8" height="42" rx="2" fill="#2a2a2a"/>
+          <!-- ribs -->
+          <rect x="-18" y="-13" width="26" height="26" rx="3" fill="#cfd6df"/>
+          <path d="M-14 -13 v26 M-6 -13 v26 M2 -13 v26" stroke="#9aa6b4" stroke-width="2"/>
+          <!-- lens (tip) -->
+          <path d="M8 -13 H22 A13 13 0 0 1 22 13 H8 Z" fill="var(--amber)"/>
+        </g>
+        <g id="strip">
+          <rect x="-6" y="-70" width="12" height="47" fill="#151515"/>
+          <rect x="-6" y="23" width="12" height="47" fill="#151515"/>
+        </g>
+      </defs>
+      <g font-size="15" fill="currentColor">
+        <!-- column titles -->
+        <text x="150" y="28" text-anchor="middle" font-weight="700">1 · Line it up</text>
+        <text x="450" y="28" text-anchor="middle" font-weight="700">2 · Squeeze with the pliers</text>
+        <text x="750" y="28" text-anchor="middle" font-weight="700">3 · In: lens out the front</text>
+
+        <!-- step 1 -->
+        <g transform="translate(205 160)"><use href="#strip"/></g>
+        <g transform="translate(160 160)"><use href="#px"/></g>
+        
+        <text x="20" y="245" opacity=".8">BACK of strip</text>
+        <text x="20" y="263" opacity=".8">(tree side)</text>
+        <text x="225" y="245" opacity=".8">FRONT</text>
+        <text x="225" y="263" opacity=".8">(street)</text>
+        <text x="40" y="110">wire</text>
+        <text x="112" y="108">tip first →</text>
+
+        <!-- step 2 -->
+        <g transform="translate(500 160)"><use href="#strip"/></g>
+        <g transform="translate(480 160)"><use href="#px"/></g>
+        <!-- pliers jaw on the back of the pixel (cup with wire notch) -->
+        <path d="M395 128 h22 v64 h-22 M406 152 v16" stroke="var(--teal)" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <!-- fork jaw on the front of the strip -->
+        <path d="M515 112 v38 M515 170 v38" stroke="var(--teal)" stroke-width="8" stroke-linecap="round"/>
+        
+        <text x="330" y="232">cup jaw on the</text>
+        <text x="330" y="250">pixel's back end</text>
+        <text x="500" y="232">fork jaw on the</text>
+        <text x="500" y="250">strip, round the hole</text>
+        <text x="450" y="290" text-anchor="middle" opacity=".8">squeeze straight — it clicks past the ribs</text>
+
+        <!-- step 3 -->
+        <g transform="translate(800 160)"><use href="#strip"/></g>
+        <g transform="translate(800 160)"><use href="#px"/></g>
+        <text x="830" y="135">lens</text>
+        <text x="830" y="153">shows</text>
+        <text x="700" y="232">wide end stops</text>
+        <text x="700" y="250">against the back</text>
+        <text x="700" y="290" opacity=".8">wire stays behind</text>
+      </g>
+    </svg>
+    <div class="key">
+      <span><i class="dot" style="background:var(--amber)"></i>lens (the part that lights up) — goes in FIRST</span>
+      <span><i class="dot" style="background:#3a3a3a"></i>wide back end + wire — stays behind</span>
+      <span><i class="dot" style="background:var(--teal)"></i>pliers jaws</span>
+    </div>
+    <p class="note">If the strip bends instead of the pixel going in: lay the strip on a block of wood with a hole drilled in it (or a socket) right under the hole, so the strip can't flex.</p>
+  </div>
+  <div class="grid">
+    <div class="card fig">
+      <svg viewBox="0 0 380 800" role="img" aria-label="One strip, top to bottom">
+        <defs>
+          <pattern id="h" width="1" height="1"></pattern>
+        </defs>
+        <!-- strip -->
+        <rect x="150" y="20" width="44" height="300" rx="6" fill="#1a1a1a" stroke="#555"/>
+        <rect x="150" y="452" width="44" height="292" rx="6" fill="#1a1a1a" stroke="#555"/>
+        <!-- break -->
+        <path d="M140 330 l64 -10 M140 345 l64 -10" stroke="currentColor" stroke-width="2" opacity=".5"/>
+        <text x="172" y="385" text-anchor="middle" font-size="15" fill="currentColor">… same pattern …</text>
+        <text x="172" y="408" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">pixels 47 → 3</text>
+        <!-- top holes: 1 in = 14 px here -->
+        <g id="top"></g>
+        <g id="bot"></g>
+        <!-- hook -->
+        <path d="M172 6 v16" stroke="currentColor" stroke-width="3"/>
+        <circle cx="172" cy="34" r="8" fill="none" stroke="var(--teal)" stroke-width="3"/>
+        <!-- labels top -->
+        <g font-size="14" fill="currentColor">
+          <text x="210" y="38">hole 1 · hook</text>
+          <text x="210" y="66" opacity=".75">hole 2 · spare</text>
+          <text x="210" y="94" font-weight="600">hole 3 · pixel 50 (top)</text>
+          <text x="210" y="124" opacity=".75">empty · screw here</text>
+          
+          <text x="210" y="150" font-weight="600">hole 5 · pixel 49</text>
+          <text x="210" y="206" font-weight="600">hole 7 · pixel 48</text>
+        </g>
+        <!-- dimension 3 in -->
+        <g stroke="currentColor" fill="currentColor" font-size="13">
+          <path d="M128 90 v56 M122 90 h12 M122 146 h12" />
+          <text x="118" y="123" text-anchor="end" stroke="none">2 in</text>
+        </g>
+        <!-- labels bottom -->
+        <g font-size="14" fill="currentColor">
+          <text x="210" y="614" font-weight="600">hole 99 · pixel 2</text>
+          <text x="210" y="670" font-weight="600">hole 101 · pixel 1 (last)</text>
+          <text x="210" y="702" opacity=".75">holes 102–103 · spare</text>
+          <text x="210" y="720" opacity=".75">tie through 102 to pipe</text>
+        </g>
+        <!-- cut line -->
+        <path d="M120 738 h120" stroke="var(--red)" stroke-width="3" stroke-dasharray="7 5"/>
+        <text x="246" y="743" font-size="15" font-weight="700" fill="var(--red)">CUT here</text>
+        <text x="246" y="760" font-size="13" fill="currentColor" opacity=".75">½ in below hole 103</text>
+        <!-- bungee -->
+        <path d="M172 722 v50" stroke="var(--teal)" stroke-width="3" stroke-dasharray="3 4"/>
+        <rect x="100" y="772" width="144" height="14" rx="7" fill="#777"/>
+        <text x="94" y="784" text-anchor="end" font-size="13" fill="currentColor">bottom pipe</text>
+      </svg>
+      <div class="key">
+        <span><i class="dot" style="background:var(--amber)"></i>pixel</span>
+        <span><i class="dot" style="border:2px solid #888"></i>empty hole</span>
+        <span><i class="dot" style="background:var(--teal)"></i>hook / screw / tie</span>
+        <span><i class="dot" style="background:var(--red)"></i>cut</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Build one test strand first</h2>
+        <ol>
+          <li><b>Don't cut yet.</b> Unroll about 9 ft and leave it on the roll.</li>
+          <li><b>Mark from the top end:</b> hole 1 is the hook. Skip hole 2. Mark hole 3, then every other hole (5, 7, 9 … 101): <b>50 marks</b>, all on odd-numbered holes. Count them twice.</li>
+          <li><b>Push the 50 pixels in from the back</b> (lens pokes out the front toward the street, wires stay behind), top pixel in hole 3, with the string's plug end at the bottom (that end goes to the Kulp).</li>
+          <li><b>Hang it on the tree</b>: hook through hole 1, a couple of screws with washers through empty holes, bottom tied loosely to the pipe through hole 102.</li>
+          <li><b>Check</b> the bottom pixel reaches the pipe and the strip lies straight. Adjust the bottom pipe if needed.</li>
+          <li><b>Then cut</b> ½ in below hole 103, and use that strip as the template for the other 11.</li>
+        </ol>
+        <p class="note">Outer strands run on a slant, so measure the middle strand to set the bottom pipe (about 8 ft 4 in from the top hook), and let any extra plain strip on the outer strands hang at the bottom. Always line up from the top so the rows stay level.</p>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <h2>The pixel pusher pliers</h2>
+    <p style="margin:0 0 10px">They save your thumbs. Pushing 900 bullet pixels into tight 12 mm holes by hand gets painful fast.</p>
+    <ol>
+      <li>From the <b>back</b> of the strip, poke the pixel's rounded lens into the hole by hand, just so it sits there.</li>
+      <li>Look at the pliers' jaws: one has a <b>notch or cup</b> (it goes on the back of the pixel, with the wire coming out through the notch); the other is <b>flat or forked</b> (it goes on the front of the strip, around the hole, so the lens can come through).</li>
+      <li><b>Squeeze</b>: the pliers push the pixel through until its wide back end stops against the strip. You'll feel it seat.</li>
+      <li>Don't pinch the wire in the jaws, and keep the wires running down the back of the strip.</li>
+    </ol>
+    <p class="note">Try the first few slowly on your test strand. Every pixel should face the same way (toward the street).</p>
+  </div>
+  <div class="card">
+    <h2>The numbers</h2>
+    <table>
+      <tr><td>Hole spacing on the strip</td><td>1 in</td></tr>
+      <tr><td>Pixel spacing (every other hole)</td><td>2 in</td></tr>
+      <tr><td>Wire between pixels (max reach)</td><td>4 in</td></tr>
+      <tr><td>Top pixel to bottom pixel (49 gaps)</td><td>98 in · 8 ft 2 in</td></tr>
+      <tr><td>Spare on top / bottom</td><td>2 holes / 2 holes</td></tr>
+      <tr><td>Strip per strand</td><td>103 holes · ≈8 ft 7 in</td></tr>
+      <tr><td>12 strands</td><td>1,236 holes · ≈103 ft</td></tr>
+      <tr><td>Roll</td><td>50 m · ≈1,968 holes · ≈164 ft</td></tr>
+      <tr><td>Left over</td><td>≈732 holes · ≈61 ft</td></tr>
+    </table>
+    <p class="note">Screws: exterior or stainless with a washer, through empty holes only, snug but not tight so the strip can move in the cold. Every 2–3 ft is plenty. With 2 in spacing the 4 in wire has 2 in of slack per pixel: let it sit in a small loop behind the strip.</p>
+  </div>
+</div></div>
+
+<script>
+{
+  const NS = 'http://www.w3.org/2000/svg';
+  const add = (g, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); g.appendChild(e); return e; };
+  const top = document.getElementById('top'), bot = document.getElementById('bot');
+  // top section: holes 1..21 at 28px apart starting y=34
+  for (let h = 1; h <= 10; h++) {
+    const y = 34 + (h - 1) * 28;
+    const pix = h >= 3 && (h - 3) % 2 === 0;
+    if (h === 1) continue;
+    add(top, 'circle', { cx: 172, cy: y, r: pix ? 9 : 6, fill: pix ? 'var(--amber)' : 'none', stroke: pix ? '#b86f00' : '#888', 'stroke-width': 2 });
+    if (!pix && h > 3) add(top, 'circle', { cx: 172, cy: y, r: 3, fill: 'var(--teal)' });
+  }
+  // bottom section: holes 147..155
+  for (let h = 94; h <= 103; h++) {
+    const y = 470 + (h - 94) * 28;
+    const pix = h <= 101 && (h - 3) % 2 === 0;
+    add(bot, 'circle', { cx: 172, cy: y, r: pix ? 9 : 6, fill: pix ? 'var(--amber)' : 'none', stroke: pix ? '#b86f00' : '#888', 'stroke-width': 2 });
+  }
+}
+</script>
+</body>
+</html>

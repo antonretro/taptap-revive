@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Light Studio">
+<meta name="theme-color" content="#0e101a">
+<title>Light Studio · Sequence editor</title>
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== HOME: show list ===== -->
+  <section id="home" class="screen active">
+    <header class="bar">
+      <div class="brand"><span class="logo"></span>Sequence editor</div>
+      <div class="bar-right">
+        <button class="ghost" data-go="playlist">📋 Playlist</button>
+        <button class="ghost" id="homeStage">🏠 Stage</button>
+        <button class="ghost" data-go="devices">🔌 Devices <span id="devDot" class="st"></span></button>
+      </div>
+    </header>
+    <div class="home-body">
+      <div class="hero">
+        <button id="newShow" class="tile add"><span>+</span><div>New light show<small>pick a song, tap along or let it compose</small></div></button>
+        <div class="tips" id="tips"></div>
+      </div>
+      <input id="search" class="search" placeholder="Search shows…">
+      <div id="showList" class="tiles"></div>
+    </div>
+  </section>
+
+  <!-- ===== NEW SHOW ===== -->
+  <section id="newshow" class="screen">
+    <header class="bar">
+      <button class="ghost" data-go="home">‹ Back</button>
+      <div class="title">New light show</div>
+      <span></span>
+    </header>
+    <div class="form">
+      <label>Name<input id="nsName" placeholder="My show"></label>
+      <label>Song<select id="nsSong"></select></label>
+      <label class="file">…or add a song from this device<input id="nsUpload" type="file" accept="audio/*"></label>
+      <div class="row">
+        <span class="lbl">How do you want to start?</span>
+      </div>
+      <div class="choices">
+        <button class="choice" data-start="blank"><b>✋ Blank</b><span>Tap along yourself (A S D F G H), then press ✨ Improve.</span></button>
+        <button class="choice" data-start="midi"><b>🎹 Compose from MIDI</b><span>Listens to every note: drums on 1-2, melody on 3-6. ~1 min first time.</span></button>
+        <button class="choice" data-start="auto"><b>✦ Quick beat draft</b><span>Instant draft from the beats. Good for trying things out.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EDITOR ===== -->
+  <section id="editor" class="screen">
+    <header class="bar">
+      <button class="ghost" id="edBack">‹ Shows</button>
+      <div class="title" id="edTitle">Show</div>
+      <div class="bar-right">
+        <span id="saveState" class="muted">saved</span>
+        <button class="ghost" id="edSave">Save to PC</button><button class="ghost" id="edExport">Export show file</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="group">
+        <button class="icon" id="tBegin" title="From the beginning (Home)">⏮</button>
+        <button class="play" id="tPlay" title="Play / pause (Space)"></button>
+        <span id="tTime" class="time">0:00.0 / 0:00</span>
+        <span class="lbl" title="Volume">🔊</span>
+        <input type="range" id="vol" min="0" max="100" value="40" style="width:90px" title="Volume">
+      </div>
+      <div class="group">
+        <span class="lbl">Tool</span>
+        <div class="seg" id="tools">
+          <button data-tool="draw" class="on" title="Draw (W)">✎ Draw</button>
+          <button data-tool="erase" title="Erase (E)">⌫ Erase</button>
+          <button data-tool="ramp" title="Fade/ramp (R)">◢ Fade</button>
+          <button data-tool="select" title="Select (X)">▭ Select</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="lbl">Level</span>
+        <div class="levels" id="levels"></div>
+      </div>
+      <div class="group">
+        <span class="lbl">Snap</span>
+        <select id="snap">
+          <option value="0">Off</option>
+          <option value="1">1 beat</option>
+          <option value="2" selected>½ beat</option>
+          <option value="4">¼ beat</option>
+          <option value="8">⅛ beat</option>
+        </select>
+        <button class="ghost small" id="qBtn" title="Quantize selection/all lanes to the snap grid (Q)">Quantize</button>
+      </div>
+      <div class="group">
+        <button class="ghost small" id="recBtn" title="Record taps: hold A S D F G H or the pads">● Rec taps</button>
+        <button class="ghost small accent" id="improveBtn" title="Polish this show in your own style (saves a copy)">✨ Improve</button>
+        <button class="ghost small" id="autoBtn" title="Auto-create from beats">✦ Auto</button>
+        <button class="ghost small" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+        <button class="ghost small" id="redoBtn" title="Redo (Ctrl+Y)">↷</button>
+      </div>
+      <div class="group">
+        <span class="lbl">Zoom</span>
+        <input type="range" id="zoom" min="20" max="600" value="120">
+        <button class="ghost small" id="secBtn" title="Show song sections (intro / verse / chorus)">🧩 Sections</button>
+        <button class="ghost small" id="stageBtn" title="See the show on a photo of your house">🏠 Stage</button>
+        <button class="ghost small" id="helpBtn" title="Keys and tips (?)">?</button>
+      </div>
+      <div class="group secbar" id="secBar" hidden>
+        <span class="lbl">Section</span><span id="secNow" class="chip">–</span>
+        <button class="ghost small" id="secSelect">Select it</button>
+        <button class="ghost small" id="secCopy" title="Copy this section's lights to every section with the same letter">Copy to all matching</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="lanes-head" id="lanesHead"></div>
+      <div class="scroller" id="scroller">
+        <canvas id="tl"></canvas>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="preview" id="preview"></div>
+      <div class="pads" id="pads"></div>
+      <div class="info" id="songInfo"></div>
+    </div>
+  </section>
+
+  <!-- ===== PLAYLIST ===== -->
+  <section id="playlist" class="screen">
+    <header class="bar">
+      <button class="ghost" data-go="home">‹ Back</button>
+      <div class="title">Playlist</div>
+      <button class="primary" id="plPlay">▶ Start show night</button>
+    </header>
+    <div class="dev-body">
+      <div class="form inline pl-opts">
+        <label>Start at<input type="time" id="plStart"></label>
+        <label>Stop at<input type="time" id="plStop"></label>
+        <label>Gap between shows (s)<input type="number" id="plGap" min="0" max="120" style="width:80px"></label>
+        <label class="chk"><input type="checkbox" id="plLoop"> Loop until stop time</label>
+      </div>
+      <p class="muted small">Keep this page open (on the PC or the Mac hub). Shows play in order with music; lights follow on every connected box.</p>
+      <div id="plNow" class="now"></div>
+      <h3>In the playlist</h3><div id="plItems"></div>
+      <h3>Add shows</h3><div id="plAll"></div>
+    </div>
+  </section>
+
+  <!-- ===== DEVICES ===== -->
+  <section id="devices" class="screen">
+    <header class="bar">
+      <button class="ghost" data-go="home">‹ Back</button>
+      <div class="title">Devices</div>
+      <button class="ghost" id="findBtn">Find TapTap</button>
+    </header>
+    <div class="dev-body">
+      <div id="devList"></div>
+      <h3>Add a device</h3>
+      <div class="form inline">
+        <select id="adKind">
+          <option value="taptap">Asante TapTap (6 dimmable)</option>
+          <option value="showbox">ShowBox (6 on/off)</option>
+          <option value="wled">RGB strip – WLED</option>
+          <option value="sim">Virtual box</option>
+        </select>
+        <input id="adName" placeholder="Name">
+        <input id="adIp" placeholder="IP address (e.g. 192.168.1.50)">
+        <button class="primary" id="adAdd">Add</button>
+      </div>
+      <p class="muted small">Tip: press “Find TapTap” to search your network, or type its IP address.</p>
+      <pre id="boxInfo" class="boxinfo"></pre>
+    </div>
+  </section>
+</div>
+
+<div id="stageView" class="overlay" hidden>
+  <div class="ov-bar">
+    <b>🏠 Stage</b><span class="muted small">Drag each light onto where it really is. Plays live with the show.</span>
+    <label class="ghost small filebtn">📷 New photo<input type="file" id="stageFile" accept="image/*"></label>
+    <button class="ghost small" id="stageClose">Done</button>
+  </div>
+  <div class="stage-wrap"><div class="stage-pic" id="stagePic"></div></div>
+</div>
+<div id="modal" class="overlay" hidden><div class="card" id="modalCard"></div></div>
+<audio id="audio" preload="auto"></audio>
+<div id="toast"></div>
+<script src="/web/beats.js"></script>
+<script src="/web/app.js?v=20261106-ease2"></script>
+</body>
+</html>

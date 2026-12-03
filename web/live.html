@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live show · Anton Light Studio</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0e101a;
+  color: #f4f7ff;
+}
+body {
+  max-width: 1100px;
+  margin: auto;
+  padding: 32px;
+}
+h1 { font-size: 34px; margin: 8px 0; }
+h2 { margin: 0 0 10px 0; font-size: 20px; font-weight: 600; }
+h3 { margin: 16px 0 8px 0; font-size: 15px; color: #a8b2c9; text-transform: uppercase; letter-spacing: 0.5px; }
+.muted { color: #a8b2c9; }
+.small { font-size: 13px; }
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nav-links {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+a {
+  color: #76dedd;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.panel {
+  background: #191e2e;
+  border: 1px solid #30394e;
+  border-radius: 18px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+.chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chip {
+  padding: 6px 12px;
+  border-radius: 30px;
+  background: #2c3449;
+  font-size: 13px;
+  font-weight: 500;
+}
+.chip.ok { color: #67e8ba; }
+.chip.off { color: #a8b2c9; }
+.chip.highlight { color: #38d9c5; background: #133939; border: 1px solid #23897d; }
+
+progress {
+  width: 100%;
+  height: 14px;
+  accent-color: #38d9c5;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 10px 0;
+  display: block;
+}
+progress::-webkit-progress-bar {
+  background-color: #111625;
+  border-radius: 7px;
+}
+progress::-webkit-progress-value {
+  background-color: #38d9c5;
+  border-radius: 7px;
+}
+progress::-moz-progress-bar {
+  background-color: #38d9c5;
+  border-radius: 7px;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+/* Plugs */
+.plugs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+.plug {
+  border: 1px solid #394158;
+  background: #111625;
+  border-radius: 12px;
+  text-align: center;
+  padding: 20px 8px;
+  transition: all 0.12s ease;
+}
+.plug.on {
+  background: #114c43;
+  border-color: #55f3c7;
+  box-shadow: 0 0 20px #34d6af24;
+}
+.plug strong {
+  display: block;
+  font-size: 24px;
+  margin: 8px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid #3c4969;
+  background: #252d42;
+  color: #f4f7ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  user-select: none;
+}
+.btn:hover {
+  background: #323d59;
+  border-color: #55f3c7;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn.primary {
+  background: #116e60;
+  border-color: #38d9c5;
+  color: #ffffff;
+}
+.btn.primary:hover {
+  background: #168a78;
+  border-color: #6cf0cf;
+  box-shadow: 0 0 12px rgba(56, 217, 197, 0.35);
+}
+.btn.danger {
+  border-color: #662734;
+  color: #ff8585;
+  background: #2a161d;
+}
+.btn.danger:hover {
+  background: #441a24;
+  border-color: #ff6b6b;
+  color: #fff;
+}
+.btn.icon-btn {
+  padding: 6px 10px;
+  font-size: 13px;
+  min-width: 34px;
+  height: 34px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #30394e;
+}
+
+/* Player Bar Controls */
+.player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #283348;
+}
+.playback-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vol-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #a8b2c9;
+}
+.vol-control input[type="range"] {
+  accent-color: #38d9c5;
+  width: 90px;
+  cursor: pointer;
+}
+
+/* Audio Source Options Box */
+.audio-mode-box {
+  background: #121828;
+  border: 1px solid #2f3a52;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 14px 0 6px 0;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.audio-mode-box strong {
+  color: #38d9c5;
+}
+
+/* Playlist Panel */
+.pl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid #283348;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+.pl-add-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+select, input[type="number"], input[type="time"] {
+  background: #111625;
+  color: #f4f7ff;
+  border: 1px solid #38425a;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+select {
+  flex: 1;
+  min-width: 220px;
+}
+select:focus, input:focus {
+  outline: none;
+  border-color: #38d9c5;
+}
+.pl-settings {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0 16px 0;
+  font-size: 13px;
+  color: #a8b2c9;
+}
+.pl-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.pl-checkbox input[type="checkbox"], .pl-checkbox input[type="radio"] {
+  accent-color: #38d9c5;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.pl-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.pl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #111625;
+  border: 1px solid #2d374f;
+  border-radius: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.pl-item:hover {
+  border-color: #48587d;
+  background: #151b2e;
+}
+.pl-item.playing {
+  border-color: #38d9c5;
+  background: #0d282c;
+  box-shadow: 0 0 16px rgba(56, 217, 197, 0.22);
+}
+.pl-num {
+  font-weight: 700;
+  color: #7d8aa3;
+  font-variant-numeric: tabular-nums;
+  min-width: 26px;
+  font-size: 14px;
+}
+.pl-item.playing .pl-num {
+  color: #38d9c5;
+}
+.pl-info {
+  flex: 1;
+  min-width: 0;
+}
+.pl-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f4f7ff;
+}
+.pl-sub {
+  font-size: 12px;
+  color: #8f9bb3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  margin-top: 2px;
+}
+.pl-badge {
+  font-size: 12px;
+  padding: 4px 10px;
+}
+.pl-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.empty-pl {
+  text-align: center;
+  padding: 36px 16px;
+  color: #79869e;
+  font-size: 14px;
+  border: 1px dashed #30394e;
+  border-radius: 12px;
+}
+.notice {
+  font-size: 12px;
+  color: #8c98af;
+  margin-top: 8px;
+}
+
+@media(max-width: 680px) {
+  body { padding: 16px; }
+  .plugs { grid-template-columns: repeat(3, 1fr); }
+  h1 { font-size: 26px; }
+  .player-bar { flex-direction: column; align-items: stretch; }
+  .pl-item { flex-wrap: wrap; }
+  .pl-actions { width: 100%; justify-content: flex-end; margin-top: 6px; }
+}
+
+/* Visualizer Stage Styles */
+.stage-panel {
+  background: radial-gradient(circle at 50% 20%, #151a2d 0%, #0d101d 100%);
+  border: 1px solid #323d57;
+  border-radius: 20px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  position: relative;
+  overflow: hidden;
+}
+.stage-wrap {
+  width: 100%;
+  background: #080b15;
+  border: 1px solid #1f273d;
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 16px 0 12px 0;
+  box-shadow: inset 0 2px 14px rgba(0,0,0,0.6);
+}
+#stageSvg {
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  display: block;
+}
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.model-card {
+  background: #131828;
+  border: 1px solid #28324a;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.model-card.active {
+  border-color: #38d9c5;
+  box-shadow: 0 0 12px rgba(56, 217, 197, 0.2);
+}
+.model-card .mc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.model-card .mc-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #f4f7ff;
+}
+.model-card .mc-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #252e46;
+  color: #92a0c0;
+}
+.model-card .mc-badge.on {
+  background: #0e3d36;
+  color: #5cf0d0;
+  border: 1px solid #218374;
+}
+.model-card .mc-sub {
+  font-size: 12px;
+  color: #8391af;
+}
+.pulse-wave {
+  animation: pulse-out 1.4s infinite cubic-bezier(0.2, 0.6, 0.35, 1);
+  transform-origin: 90px 345px;
+}
+@keyframes pulse-out {
+  0% { r: 16px; opacity: 0.9; stroke-width: 2.5; }
+  100% { r: 65px; opacity: 0; stroke-width: 0.5; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div>
+    <span class="muted">ANTON LIGHT STUDIO</span>
+    <h1>Live show</h1>
+  </div>
+  <div class="nav-links">
+    <a href="/web/house3d.html" class="btn primary" style="background:#1f8a4c;border-color:#27ae60;font-weight:700">🏡 3D House Visualizer</a>
+    <a href="#playlistSection" class="btn">🎵 Playlist Options</a>
+    <a href="/" class="btn">Show editor</a>
+  </div>
+</div>
+
+
+<!-- ================= YARD MODEL LAYOUT & LIVE VISUALIZER ================= -->
+<section class="stage-panel" id="yardVisualizerSection">
+  <div class="bar">
+    <div>
+      <h2>🎄 Physical Yard Layout & Model Visualizer</h2>
+      <span class="muted small">Real-time xLights & TapTap simulation: ShowBox Speaker, TapTap 6 AC channels, 3 Arches, and 12-ft MegaTree</span>
+    </div>
+    <div class="chips">
+      <span id="vizShowboxChip" class="chip off">🔊 ShowBox Audio</span>
+      <span id="vizTapTapChip" class="chip off">⚡ TapTap AC (6 Outlets)</span>
+      <div style="margin-left: 10px; display: inline-flex; gap: 6px; background: #1a2236; padding: 3px 6px; border-radius: 20px; border: 1px solid #364464;">
+        <button id="btnMode450" class="btn small" style="padding: 3px 10px; font-size: 11px; border-radius: 14px; background: #116e60; border-color: #38d9c5;">450 Px (~$570 Budget)</button>
+        <button id="btnMode1100" class="btn small" style="padding: 3px 10px; font-size: 11px; border-radius: 14px; background: transparent; border-color: transparent;">1,100 Px ($1,038 Dense)</button>
+      </div>
+    </div>
+  </div>
+
+    <div class="stage-wrap" style="position: relative;">
+    <svg id="stageSvg" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg"> viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Glow filter -->
+        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="starGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#070a14" />
+          <stop offset="60%" stop-color="#0c1221" />
+          <stop offset="100%" stop-color="#141c30" />
+        </linearGradient>
+        <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#13241b" />
+          <stop offset="100%" stop-color="#09140e" />
+        </linearGradient>
+      </defs>
+
+      <!-- Background Sky & Lawn -->
+      <rect x="0" y="0" width="1000" height="370" fill="url(#skyGrad)" />
+      <rect x="0" y="370" width="1000" height="70" fill="url(#lawnGrad)" />
+      <line x1="0" y1="370" x2="1000" y2="370" stroke="#254332" stroke-width="1.5" />
+
+      <!-- Distance House Silhouette in Background -->
+      <polygon points="40,370 40,250 140,180 240,250 240,370" fill="#0b101c" stroke="#1d263b" stroke-width="1" />
+      <polygon points="240,370 240,230 430,230 430,370" fill="#090e1a" stroke="#1d263b" stroke-width="1" />
+      <polygon points="430,370 430,210 560,150 690,210 690,370" fill="#0c111e" stroke="#1d263b" stroke-width="1" />
+
+      <!-- ================= 1. SHOWBOX OUTDOOR SPEAKER (10.0.0.76) ================= -->
+      <g id="vizShowboxGroup" transform="translate(45, 290)">
+        <rect x="0" y="0" width="80" height="80" rx="8" fill="#1b2133" stroke="#3b4868" stroke-width="2" />
+        <circle cx="40" cy="40" r="26" fill="#111624" stroke="#2b354d" stroke-width="2" />
+        <!-- Speaker cone -->
+        <circle id="speakerCone" cx="40" cy="40" r="16" fill="#242c44" stroke="#38d9c5" stroke-width="1.5" />
+        <circle cx="40" cy="40" r="6" fill="#38d9c5" />
+        
+        <!-- Sonic Pulse Rings -->
+        <circle id="soundWave1" class="pulse-wave" cx="40" cy="40" r="24" fill="none" stroke="#38d9c5" stroke-width="2" opacity="0" />
+        <circle id="soundWave2" class="pulse-wave" cx="40" cy="40" r="38" fill="none" stroke="#5cf0d0" stroke-width="1.5" opacity="0" style="animation-delay: 0.45s;" />
+        <circle id="soundWave3" class="pulse-wave" cx="40" cy="40" r="52" fill="none" stroke="#8effe5" stroke-width="1" opacity="0" style="animation-delay: 0.9s;" />
+
+        <text x="40" y="-10" text-anchor="middle" fill="#f4f7ff" font-size="12" font-weight="700">ShowBox</text>
+        <text x="40" y="98" text-anchor="middle" fill="#8897b5" font-size="10">10.0.0.76 (Audio)</text>
+      </g>
+
+      <!-- ================= 2. ASANTE TAPTAP 6-CHANNEL AC OUTLETS (10.0.0.7) ================= -->
+      <g id="vizTapTapGroup" transform="translate(185, 290)">
+        <rect x="0" y="10" width="220" height="70" rx="10" fill="#161c2d" stroke="#344161" stroke-width="1.5" />
+        <text x="110" y="2" text-anchor="middle" fill="#f4f7ff" font-size="12" font-weight="700">Asante TapTap (6 AC Outlets)</text>
+        <text x="110" y="98" text-anchor="middle" fill="#8897b5" font-size="10">10.0.0.7 (TRIAC AC Dimming)</text>
+
+        <!-- 6 Bulbs -->
+        <!-- Ch 1 -->
+        <g id="ttBulb1" transform="translate(20, 32)">
+          <circle class="bulb-glow" cx="12" cy="14" r="16" fill="#38d9c5" opacity="0" filter="url(#glow)" />
+          <circle class="bulb-core" cx="12" cy="14" r="9" fill="#253245" stroke="#485c7c" stroke-width="1.5" />
+          <text x="12" y="38" text-anchor="middle" fill="#7d8dae" font-size="9" font-weight="600">AC 1</text>
+        </g>
+        <!-- Ch 2 -->
+        <g id="ttBulb2" transform="translate(52, 32)">
+          <circle class="bulb-glow" cx="12" cy="14" r="16" fill="#38d9c5" opacity="0" filter="url(#glow)" />
+          <circle class="bulb-core" cx="12" cy="14" r="9" fill="#253245" stroke="#485c7c" stroke-width="1.5" />
+          <text x="12" y="38" text-anchor="middle" fill="#7d8dae" font-size="9" font-weight="600">AC 2</text>
+        </g>
+        <!-- Ch 3 -->
+        <g id="ttBulb3" transform="translate(84, 32)">
+          <circle class="bulb-glow" cx="12" cy="14" r="16" fill="#38d9c5" opacity="0" filter="url(#glow)" />
+          <circle class="bulb-core" cx="12" cy="14" r="9" fill="#253245" stroke="#485c7c" stroke-width="1.5" />
+          <text x="12" y="38" text-anchor="middle" fill="#7d8dae" font-size="9" font-weight="600">AC 3</text>
+        </g>
+        <!-- Ch 4 -->
+        <g id="ttBulb4" transform="translate(116, 32)">
+          <circle class="bulb-glow" cx="12" cy="14" r="16" fill="#38d9c5" opacity="0" filter="url(#glow)" />
+          <circle class="bulb-core" cx="12" cy="14" r="9" fill="#253245" stroke="#485c7c" stroke-width="1.5" />
+          <text x="12" y="38" text-anchor="middle" fill="#7d8dae" font-size="9" font-weight="600">AC 4</text>
+        </g>
+        <!-- Ch 5 -->
+        <g id="ttBulb5" transform="translate(148, 32)">
+          <circle class="bulb-glow" cx="12" cy="14" r="16" fill="#38d9c5" opacity="0" filter="url(#glow)" />
+          <circle class="bulb-core" cx="12" cy="14" r="9" fill="#253245" stroke="#485c7c" stroke-width="1.5" />
+          <text x="12" y="38" text-anchor="middle" fill="#7d8dae" font-size="9" font-weight="600">AC 5</text>
+        </g>
+        <!-- Ch 6 -->
+        <g id="ttBulb6" transform="translate(180, 32)">
+          <circle class="bulb-glow" cx="12" cy="14" r="16" fill="#38d9c5" opacity="0" filter="url(#glow)" />
+          <circle class="bulb-core" cx="12" cy="14" r="9" fill="#253245" stroke="#485c7c" stroke-width="1.5" />
+          <text x="12" y="38" text-anchor="middle" fill="#7d8dae" font-size="9" font-weight="600">AC 6</text>
+        </g>
+      </g>
+
+      <!-- ================= 3. THREE GROUND ARCHES (50 Pixels Each) ================= -->
+      <g id="vizArchesGroup">
+        <text x="560" y="275" text-anchor="middle" fill="#f4f7ff" font-size="12" font-weight="700">3 Ground Arches (150 Pixels)</text>
+        <text x="560" y="395" text-anchor="middle" fill="#8897b5" font-size="10">Channels 512 – 961</text>
+
+        <!-- Arch 1 -->
+        <g id="arch1Group">
+          <path id="arch1Path" d="M 445 370 A 35 48 0 0 1 515 370" fill="none" stroke="#253147" stroke-width="5" stroke-linecap="round" />
+          <path id="arch1Glow" d="M 445 370 A 35 48 0 0 1 515 370" fill="none" stroke="#00e5ff" stroke-width="4" stroke-linecap="round" opacity="0.1" filter="url(#glow)" />
+          <text x="480" y="312" text-anchor="middle" fill="#00e5ff" font-size="9" font-weight="600">Arch 1</text>
+        </g>
+
+        <!-- Arch 2 -->
+        <g id="arch2Group">
+          <path id="arch2Path" d="M 525 370 A 35 48 0 0 1 595 370" fill="none" stroke="#253147" stroke-width="5" stroke-linecap="round" />
+          <path id="arch2Glow" d="M 525 370 A 35 48 0 0 1 595 370" fill="none" stroke="#00b0ff" stroke-width="4" stroke-linecap="round" opacity="0.1" filter="url(#glow)" />
+          <text x="560" y="312" text-anchor="middle" fill="#00b0ff" font-size="9" font-weight="600">Arch 2</text>
+        </g>
+
+        <!-- Arch 3 -->
+        <g id="arch3Group">
+          <path id="arch3Path" d="M 605 370 A 35 48 0 0 1 675 370" fill="none" stroke="#253147" stroke-width="5" stroke-linecap="round" />
+          <path id="arch3Glow" d="M 605 370 A 35 48 0 0 1 675 370" fill="none" stroke="#2979ff" stroke-width="4" stroke-linecap="round" opacity="0.1" filter="url(#glow)" />
+          <text x="640" y="312" text-anchor="middle" fill="#2979ff" font-size="9" font-weight="600">Arch 3</text>
+        </g>
+      </g>
+
+      <!-- ================= 4. 12-FT MEGATREE & STAR ================= -->
+      <g id="vizMegaTreeGroup">
+        <!-- Tree Mast Pole -->
+        <line x1="840" y1="80" x2="840" y2="370" stroke="#485c7c" stroke-width="3" />
+        <ellipse cx="840" cy="370" rx="90" ry="12" fill="none" stroke="#2c3a52" stroke-width="2" />
+
+        <!-- 12 Legs / 6 V-Strands -->
+        <!-- MT1 (leftmost & pair) -->
+        <g id="mtLegGroup1">
+          <line id="mt1_a" x1="840" y1="90" x2="755" y2="368" stroke="#313f56" stroke-width="2.5" />
+          <line id="mt1_b" x1="840" y1="90" x2="770" y2="370" stroke="#313f56" stroke-width="2.5" />
+        </g>
+        <!-- MT2 -->
+        <g id="mtLegGroup2">
+          <line id="mt2_a" x1="840" y1="90" x2="785" y2="372" stroke="#313f56" stroke-width="2.5" />
+          <line id="mt2_b" x1="840" y1="90" x2="800" y2="374" stroke="#313f56" stroke-width="2.5" />
+        </g>
+        <!-- MT3 -->
+        <g id="mtLegGroup3">
+          <line id="mt3_a" x1="840" y1="90" x2="815" y2="375" stroke="#313f56" stroke-width="2.5" />
+          <line id="mt3_b" x1="840" y1="90" x2="830" y2="375" stroke="#313f56" stroke-width="2.5" />
+        </g>
+        <!-- MT4 -->
+        <g id="mtLegGroup4">
+          <line id="mt4_a" x1="840" y1="90" x2="850" y2="375" stroke="#313f56" stroke-width="2.5" />
+          <line id="mt4_b" x1="840" y1="90" x2="865" y2="375" stroke="#313f56" stroke-width="2.5" />
+        </g>
+        <!-- MT5 -->
+        <g id="mtLegGroup5">
+          <line id="mt5_a" x1="840" y1="90" x2="880" y2="374" stroke="#313f56" stroke-width="2.5" />
+          <line id="mt5_b" x1="840" y1="90" x2="895" y2="372" stroke="#313f56" stroke-width="2.5" />
+        </g>
+        <!-- MT6 (rightmost) -->
+        <g id="mtLegGroup6">
+          <line id="mt6_a" x1="840" y1="90" x2="910" y2="370" stroke="#313f56" stroke-width="2.5" />
+          <line id="mt6_b" x1="840" y1="90" x2="925" y2="368" stroke="#313f56" stroke-width="2.5" />
+        </g>
+
+        <!-- Star at Apex -->
+        <g id="starGroup" transform="translate(840, 75)">
+          <circle id="starHalo" cx="0" cy="0" r="22" fill="#ffe066" opacity="0.2" filter="url(#starGlow)" />
+          <polygon id="starPoly" points="0,-16 4.9,-4.9 16,-4.9 7.4,2.5 10.7,14 0,7.3 -10.7,14 -7.4,2.5 -16,-4.9 -4.9,-4.9"
+                   fill="#fff59d" stroke="#fbc02d" stroke-width="1.5" />
+        </g>
+
+        <text x="840" y="45" text-anchor="middle" fill="#f4f7ff" font-size="12" font-weight="700">12-ft MegaTree (300 px)</text>
+        <text x="840" y="405" text-anchor="middle" fill="#8897b5" font-size="10">Channels 1901 – 2800 (6 V-Strands)</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Real-time Readout Cards -->
+  <div class="models-grid">
+    <div class="model-card" id="cardShowbox">
+      <div class="mc-head">
+        <span class="mc-title">🔊 ShowBox Speaker</span>
+        <span class="mc-badge" id="badgeShowbox">Idle</span>
+      </div>
+      <span class="mc-sub">IP 10.0.0.76 • UPnP Outdoor Audio</span>
+    </div>
+
+    <div class="model-card" id="cardTapTap">
+      <div class="mc-head">
+        <span class="mc-title">⚡ Asante TapTap AC</span>
+        <span class="mc-badge" id="badgeTapTap">6 Ch Ready</span>
+      </div>
+      <span class="mc-sub">IP 10.0.0.7 • 120V AC Relays/TRIACs</span>
+    </div>
+
+    <div class="model-card" id="cardArches">
+      <div class="mc-head">
+        <span class="mc-title">🌈 3 Ground Arches</span>
+        <span class="mc-badge" id="badgeArches">150 px</span>
+      </div>
+      <span class="mc-sub">WS2811 Pixels • xLights Ch 512–961</span>
+    </div>
+
+    <div class="model-card" id="cardMegaTree">
+      <div class="mc-head">
+        <span class="mc-title">🎄 12-ft MegaTree & Star</span>
+        <span class="mc-badge" id="badgeMegaTree">300 px</span>
+      </div>
+      <span class="mc-sub">6 V-Strands (12 Legs) • Ch 1901–2805</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOW PLAYING PANEL ================= -->
+<div class="panel">
+  <div class="chips">
+    <span id="running" class="chip">Checking player…</span>
+    <span id="audioChip" class="chip highlight">🔊 Audio: ShowBox Speaker (Default)</span>
+    <span id="plActiveChip" class="chip off">Playlist: Idle</span>
+  </div>
+
+  <h2 id="name">—</h2>
+  <p class="time" id="time">0:00 / 0:00</p>
+  <progress id="progress" value="0" max="100" title="Click to seek"></progress>
+
+  <!-- Audio Output Routing Mode -->
+  <div class="audio-mode-box">
+    <span><strong>Audio Output:</strong></span>
+    <label class="pl-checkbox">
+      <input type="radio" name="audioOut" id="optShowbox" value="showbox" checked>
+      <span>🔊 ShowBox Speaker (Hardware Default)</span>
+    </label>
+    <label class="pl-checkbox">
+      <input type="radio" name="audioOut" id="optBrowser" value="browser">
+      <span>💻 Local PC/Browser Tab</span>
+    </label>
+  </div>
+
+  <div class="player-bar">
+    <div class="playback-controls">
+      <button id="btnPrev" class="btn icon-btn" title="Previous Track (or restart current)">⏮</button>
+      <button id="btnPlayPause" class="btn primary" title="Play or Pause">▶ Play</button>
+      <button id="btnNext" class="btn icon-btn" title="Next Track">⏭</button>
+      <button id="btnStop" class="btn danger" title="Stop and blackout lights">⏹ Stop</button>
+    </div>
+
+    <div class="vol-control">
+      <span>🔊 Volume</span>
+      <input type="range" id="volSlider" min="0" max="100" value="40" title="Audio volume">
+      <span id="volVal">40%</span>
+    </div>
+
+    <div id="trackOrderInfo" class="muted small">—</div>
+  </div>
+
+  <p id="fresh" class="muted small" style="margin-top: 14px;">Waiting for player status</p>
+</div>
+
+<!-- ================= PLAYLIST PANEL ================= -->
+<section class="panel" id="playlistSection">
+  <div class="pl-header">
+    <div>
+      <h2>🎵 Song & Show Playlist</h2>
+      <span class="muted small">Queue up your songs and light shows for continuous live playback</span>
+    </div>
+    <div class="playback-controls">
+      <button id="btnStartPlaylist" class="btn primary">▶ Start Playlist</button>
+      <button id="btnClearPlaylist" class="btn danger">🗑 Clear</button>
+    </div>
+  </div>
+
+  <!-- Add Song Form -->
+  <h3>Add Songs to Playlist</h3>
+  <div class="pl-add-form">
+    <select id="songSelect">
+      <option value="">-- Choose a song or show to add --</option>
+    </select>
+    <button id="btnAddSong" class="btn primary">+ Add to Playlist</button>
+    <button id="btnAddAll" class="btn">+ Add All Songs</button>
+  </div>
+
+  <!-- Playlist Settings -->
+  <div class="pl-settings">
+    <label class="pl-checkbox">
+      <input type="checkbox" id="chkLoop" checked>
+      <span>🔁 Loop playlist continuously</span>
+    </label>
+    <label class="pl-checkbox" style="gap: 8px;">
+      <span>Gap between tracks:</span>
+      <input type="number" id="numGap" min="0" max="60" value="3" style="width: 65px; padding: 4px 8px;">
+      <span>sec</span>
+    </label>
+  </div>
+
+  <!-- Playlist Tracks Queue -->
+  <h3>Playlist Queue (<span id="plCount">0 tracks</span>)</h3>
+  <div id="playlistQueue" class="pl-queue">
+    <div class="empty-pl">Loading playlist…</div>
+  </div>
+
+  <div class="notice">
+    💡 By default, audio streams to your physical ShowBox speaker (IP 10.0.0.76) and light cues synchronize to both ShowBox and Asante TapTap at 40 steps/sec.
+  </div>
+</section>
+
+<!-- ================= HARDWARE DEVICE INDICATORS ================= -->
+<div id="devices"></div>
+<p class="muted small">Indicators show the controller's last commanded levels. Both ShowBox and Asante TapTap receive real-time synchronized cues.</p>
+
+<script>
+const q = id => document.getElementById(id);
+let busy = false;
+let failures = 0;
+
+// Local Audio Player & State
+const audio = new Audio();
+let playlist = { items: [], loop: true, gap: 3 };
+let currentTrackIndex = -1;
+let currentShowName = null;
+let isPlaying = false;
+let gapTimeout = null;
+let allSongs = [];
+let allShows = [];
+let lastServerPlaying = false;
+let currentPosMs = 0;
+let isTransitioning = false;
+let trackStartTime = 0;
+
+// Saved volume
+let savedVol = 40;
+try { savedVol = +(localStorage.getItem('als.vol') ?? 40); } catch {}
+audio.volume = savedVol / 100;
+q('volSlider').value = savedVol;
+q('volVal').textContent = savedVol + '%';
+
+q('volSlider').oninput = e => {
+  const val = +e.target.value;
+  audio.volume = val / 100;
+  q('volVal').textContent = val + '%';
+  try { localStorage.setItem('als.vol', val); } catch {}
+};
+
+// WebSocket connection to Anton Light Studio engine
+let ws = null;
+let wsReady = false;
+function initWS() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${proto}//${location.host}/ws`);
+  ws.onopen = () => { wsReady = true; };
+  ws.onclose = () => { wsReady = false; setTimeout(initWS, 1500); };
+}
+function wsSend(msg) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(msg));
+  }
+}
+initWS();
+
+function formatTime(ms) {
+  if (isNaN(ms) || ms < 0) ms = 0;
+  let s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function isShowboxAudioSelected() {
+  return q('optShowbox').checked;
+}
+
+q('optShowbox').onchange = () => {
+  q('audioChip').textContent = '🔊 Audio: ShowBox Speaker (Default)';
+};
+q('optBrowser').onchange = () => {
+  q('audioChip').textContent = '💻 Audio: Local PC/Browser Tab';
+};
+
+// ------------------------------------------------------------ Audio & Playback Engine
+audio.addEventListener('play', () => {
+  if (!isShowboxAudioSelected()) {
+    isPlaying = true;
+    updatePlayButtonState();
+    wsSend({ type: 'sync', pos: audio.currentTime * 1000, playing: true });
+  }
+});
+
+audio.addEventListener('pause', () => {
+  if (!isShowboxAudioSelected() && audio.currentTime < audio.duration) {
+    isPlaying = false;
+    updatePlayButtonState();
+    wsSend({ type: 'sync', pos: audio.currentTime * 1000, playing: false });
+  }
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (!isShowboxAudioSelected() && isPlaying && !audio.paused) {
+    wsSend({ type: 'sync', pos: audio.currentTime * 1000, playing: true });
+    renderLocalProgress();
+  }
+});
+
+audio.addEventListener('ended', () => {
+  if (!isShowboxAudioSelected()) {
+    isPlaying = false;
+    updatePlayButtonState();
+    wsSend({ type: 'sync', pos: audio.currentTime * 1000, playing: false });
+    handleTrackEnd();
+  }
+});
+
+function renderLocalProgress() {
+  const curMs = audio.currentTime * 1000;
+  const totalMs = (audio.duration && !isNaN(audio.duration)) ? audio.duration * 1000 : 0;
+  q('time').textContent = formatTime(curMs) + (totalMs ? ' / ' + formatTime(totalMs) : '');
+  if (totalMs > 0) {
+    q('progress').value = (curMs / totalMs) * 100;
+    q('progress').max = 100;
+  }
+}
+
+// Seek on progress bar click
+q('progress').addEventListener('click', e => {
+  if (!isShowboxAudioSelected() && audio.duration) {
+    const rect = q('progress').getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    audio.currentTime = ratio * audio.duration;
+  }
+});
+
+function updatePlayButtonState() {
+  if (isPlaying) {
+    q('btnPlayPause').textContent = '⏸ Pause';
+    q('btnPlayPause').classList.add('primary');
+  } else {
+    q('btnPlayPause').textContent = '▶ Play';
+  }
+}
+
+// Play a specific item by index
+async function playIndex(index) {
+  clearTimeout(gapTimeout);
+  if (isTransitioning) return;
+  isTransitioning = true;
+  trackStartTime = Date.now();
+  if (!playlist.items.length) {
+    alert('Playlist is empty. Add songs first!');
+    return;
+  }
+  if (index < 0 || index >= playlist.items.length) {
+    if (playlist.loop && playlist.items.length) {
+      index = 0;
+    } else {
+      stopPlayback();
+      return;
+    }
+  }
+
+  currentTrackIndex = index;
+  const itemName = playlist.items[index];
+  q('plActiveChip').textContent = `Playlist: Track ${index + 1} of ${playlist.items.length}`;
+  q('plActiveChip').className = 'chip highlight';
+  q('trackOrderInfo').textContent = `Playing ${index + 1} / ${playlist.items.length}`;
+
+  renderPlaylistItems();
+
+  try {
+    let show = null;
+    let songFile = null;
+    let title = itemName;
+
+    // 1. Try finding show by name
+    const foundShow = allShows.find(s => s.name === itemName);
+    if (foundShow) {
+      try {
+        const r = await fetch('/api/shows/' + encodeURIComponent(itemName));
+        if (r.ok) show = await r.json();
+      } catch (err) {}
+      songFile = foundShow.song;
+      currentShowName = itemName;
+    }
+
+    // 2. Try finding song by file or title
+    if (!songFile) {
+      const foundSong = allSongs.find(s => s.file === itemName || s.title === itemName);
+      if (foundSong) {
+        songFile = foundSong.file;
+        title = foundSong.title;
+        const matchShow = allShows.find(s => s.song === songFile);
+        if (matchShow) {
+          try {
+            const r = await fetch('/api/shows/' + encodeURIComponent(matchShow.name));
+            if (r.ok) show = await r.json();
+          } catch (err) {}
+          currentShowName = matchShow.name;
+        }
+      }
+    }
+
+    if (!show && songFile) {
+      show = { name: title, song: songFile, lanes: [] };
+      currentShowName = title;
+    }
+    if (!songFile && show) {
+      songFile = show.song;
+    }
+    if (!songFile) {
+      throw new Error('Could not find audio file for: ' + itemName);
+    }
+
+    q('name').textContent = title || itemName;
+
+    // AUDIO OUTPUT ROUTING
+    if (isShowboxAudioSelected()) {
+      // Default: Play audio through ShowBox speaker via server UPnP
+      q('fresh').textContent = 'Starting ShowBox speaker playback (10.0.0.76)…';
+      const res = await fetch('/api/showbox/play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ show: currentShowName || title })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      isPlaying = true;
+      updatePlayButtonState();
+      setTimeout(() => { isTransitioning = false; }, 2500);
+      q('fresh').textContent = 'ShowBox speaker is playing audio · lights synced to hardware';
+    } else {
+      // Fallback: Local browser playback + WS sync
+      if (show) wsSend({ type: 'load', show });
+      audio.src = '/songs/' + encodeURIComponent(songFile);
+      audio.muted = false;
+      audio.currentTime = 0;
+      await audio.play();
+      isPlaying = true;
+      updatePlayButtonState();
+    }
+
+  } catch (err) {
+    console.error('Playback error:', err);
+    q('fresh').textContent = 'Playback error: ' + err.message;
+    isTransitioning = false;
+    gapTimeout = setTimeout(() => playIndex(currentTrackIndex + 1), 2500);
+  }
+}
+
+function handleTrackEnd() {
+  if (currentTrackIndex < 0) return;
+  const gapSec = Math.max(0, +q('numGap').value || 0);
+  const nextIdx = currentTrackIndex + 1;
+
+  if (nextIdx < playlist.items.length) {
+    q('fresh').textContent = `Track finished. Next song in ${gapSec}s…`;
+    gapTimeout = setTimeout(() => playIndex(nextIdx), gapSec * 1000);
+  } else if (q('chkLoop').checked && playlist.items.length) {
+    q('fresh').textContent = `Looping playlist. Next cycle in ${gapSec}s…`;
+    gapTimeout = setTimeout(() => playIndex(0), gapSec * 1000);
+  } else {
+    stopPlayback();
+    q('fresh').textContent = 'Playlist completed.';
+  }
+}
+
+async function stopPlayback() {
+  clearTimeout(gapTimeout);
+  isTransitioning = false;
+  isPlaying = false;
+  currentTrackIndex = -1;
+  currentShowName = null;
+
+  // Stop local browser audio
+  audio.pause();
+  audio.currentTime = 0;
+
+  // Stop ShowBox speaker & server engine
+  try {
+    await fetch('/api/showbox/stop', { method: 'POST' });
+  } catch (e) {}
+
+  wsSend({ type: 'stop', pos: 0 });
+
+  updatePlayButtonState();
+  q('plActiveChip').textContent = 'Playlist: Idle';
+  q('plActiveChip').className = 'chip off';
+  q('trackOrderInfo').textContent = '—';
+  q('running').textContent = 'Stopped / paused';
+  q('running').className = 'chip off';
+  renderPlaylistItems();
+}
+
+// Controls
+q('btnPlayPause').onclick = () => {
+  if (isPlaying) {
+    stopPlayback();
+  } else {
+    if (currentTrackIndex >= 0) {
+      playIndex(currentTrackIndex);
+    } else if (playlist.items.length > 0) {
+      playIndex(0);
+    } else {
+      alert('Playlist is empty. Please add songs first!');
+    }
+  }
+};
+
+q('btnStartPlaylist').onclick = () => {
+  if (playlist.items.length === 0) {
+    alert('Please add some songs to your playlist first!');
+    return;
+  }
+  playIndex(0);
+};
+
+q('btnStop').onclick = stopPlayback;
+
+q('btnNext').onclick = () => {
+  if (!playlist.items.length) return;
+  const nextIdx = (currentTrackIndex + 1) % playlist.items.length;
+  playIndex(nextIdx);
+};
+
+q('btnPrev').onclick = () => {
+  if (!playlist.items.length) return;
+  const prevIdx = (currentTrackIndex - 1 + playlist.items.length) % playlist.items.length;
+  playIndex(prevIdx);
+};
+
+// ------------------------------------------------------------ Playlist Management & Persistence
+async function loadPlaylistData() {
+  try {
+    const [plRes, showsRes, songsRes] = await Promise.all([
+      fetch('/api/playlist', { cache: 'no-store' }),
+      fetch('/api/shows', { cache: 'no-store' }),
+      fetch('/api/songs', { cache: 'no-store' })
+    ]);
+
+    if (plRes.ok) {
+      playlist = await plRes.json();
+      playlist.items = playlist.items || [];
+      q('chkLoop').checked = playlist.loop !== false;
+      q('numGap').value = playlist.gap ?? 3;
+    }
+    if (showsRes.ok) allShows = await showsRes.json();
+    if (songsRes.ok) allSongs = await songsRes.json();
+
+    populateSongSelect();
+    renderPlaylistItems();
+  } catch (err) {
+    console.error('Failed to load playlist data:', err);
+  }
+}
+
+function populateSongSelect() {
+  const sel = q('songSelect');
+  sel.innerHTML = '<option value="">-- Choose a song or show to add --</option>';
+
+  if (allShows.length > 0) {
+    const showGrp = document.createElement('optgroup');
+    showGrp.label = 'Light Shows';
+    allShows.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.name;
+      const songMatch = allSongs.find(x => x.file === s.song);
+      const songTitle = songMatch ? songMatch.title : s.song;
+      opt.textContent = `${s.name} (${songTitle || 'no song'})`;
+      showGrp.appendChild(opt);
+    });
+    sel.appendChild(showGrp);
+  }
+
+  if (allSongs.length > 0) {
+    const songGrp = document.createElement('optgroup');
+    songGrp.label = 'Available Songs';
+    allSongs.forEach(song => {
+      const opt = document.createElement('option');
+      opt.value = song.file;
+      opt.textContent = `${song.title} (${song.file})`;
+      songGrp.appendChild(opt);
+    });
+    sel.appendChild(songGrp);
+  }
+}
+
+function renderPlaylistItems() {
+  const container = q('playlistQueue');
+  q('plCount').textContent = `${playlist.items.length} track${playlist.items.length === 1 ? '' : 's'}`;
+
+  if (!playlist.items.length) {
+    container.innerHTML = '<div class="empty-pl">Your playlist is empty. Select a song or show above and click "+ Add to Playlist"!</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  playlist.items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    const isPlayingThis = (idx === currentTrackIndex);
+    row.className = 'pl-item' + (isPlayingThis ? ' playing' : '');
+
+    let title = item;
+    let subtitle = '';
+    const showMatch = allShows.find(s => s.name === item);
+    if (showMatch) {
+      const sSong = allSongs.find(x => x.file === showMatch.song);
+      subtitle = (sSong ? sSong.title : showMatch.song) + ` · Light show (${showMatch.lanes} ch)`;
+    } else {
+      const songMatch = allSongs.find(x => x.file === item || x.title === item);
+      if (songMatch) {
+        title = songMatch.title;
+        subtitle = songMatch.file + ' · Audio track';
+      }
+    }
+
+    row.innerHTML = `
+      <span class="pl-num">#${idx + 1}</span>
+      <div class="pl-info">
+        <span class="pl-title">${escapeHtml(title)}</span>
+        <span class="pl-sub">${escapeHtml(subtitle || item)}</span>
+      </div>
+      ${isPlayingThis ? '<span class="chip ok pl-badge">Now Playing</span>' : ''}
+      <div class="pl-actions">
+        <button class="btn icon-btn" title="Play Now" data-act="play" data-idx="${idx}">▶</button>
+        <button class="btn icon-btn" title="Move Up" data-act="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button class="btn icon-btn" title="Move Down" data-act="down" data-idx="${idx}" ${idx === playlist.items.length - 1 ? 'disabled' : ''}>▼</button>
+        <button class="btn icon-btn danger" title="Remove" data-act="del" data-idx="${idx}">✕</button>
+      </div>
+    `;
+
+    row.querySelector('[data-act=play]').onclick = () => playIndex(idx);
+    row.querySelector('[data-act=up]').onclick = () => moveItem(idx, idx - 1);
+    row.querySelector('[data-act=down]').onclick = () => moveItem(idx, idx + 1);
+    row.querySelector('[data-act=del]').onclick = () => removeItem(idx);
+
+    container.appendChild(row);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function savePlaylistToServer() {
+  playlist.loop = q('chkLoop').checked;
+  playlist.gap = Math.max(0, +q('numGap').value || 0);
+  try {
+    await fetch('/api/playlist', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(playlist)
+    });
+  } catch (err) {
+    console.error('Failed to save playlist:', err);
+  }
+}
+
+q('btnAddSong').onclick = async () => {
+  const sel = q('songSelect');
+  const val = sel.value;
+  if (!val) {
+    alert('Please choose a song or show from the dropdown first.');
+    return;
+  }
+  playlist.items.push(val);
+  renderPlaylistItems();
+  await savePlaylistToServer();
+};
+
+q('btnAddAll').onclick = async () => {
+  let count = 0;
+  if (allShows.length > 0) {
+    allShows.forEach(s => {
+      if (!playlist.items.includes(s.name)) {
+        playlist.items.push(s.name);
+        count++;
+      }
+    });
+  }
+  allSongs.forEach(song => {
+    const hasShow = allShows.some(s => s.song === song.file);
+    if (!hasShow && !playlist.items.includes(song.file)) {
+      playlist.items.push(song.file);
+      count++;
+    }
+  });
+
+  renderPlaylistItems();
+  await savePlaylistToServer();
+};
+
+q('btnClearPlaylist').onclick = async () => {
+  if (!playlist.items.length) return;
+  if (confirm('Clear all songs from the playlist?')) {
+    stopPlayback();
+    playlist.items = [];
+    renderPlaylistItems();
+    await savePlaylistToServer();
+  }
+};
+
+function moveItem(fromIdx, toIdx) {
+  if (toIdx < 0 || toIdx >= playlist.items.length) return;
+  const item = playlist.items.splice(fromIdx, 1)[0];
+  playlist.items.splice(toIdx, 0, item);
+  if (currentTrackIndex === fromIdx) {
+    currentTrackIndex = toIdx;
+  } else if (currentTrackIndex === toIdx) {
+    currentTrackIndex = fromIdx;
+  }
+  renderPlaylistItems();
+  savePlaylistToServer();
+}
+
+function removeItem(idx) {
+  if (idx === currentTrackIndex) {
+    stopPlayback();
+  } else if (idx < currentTrackIndex) {
+    currentTrackIndex--;
+  }
+  playlist.items.splice(idx, 1);
+  renderPlaylistItems();
+  savePlaylistToServer();
+}
+
+q('chkLoop').onchange = savePlaylistToServer;
+q('numGap').onchange = savePlaylistToServer;
+
+// ------------------------------------------------------------ Device & Engine Status Polling
+async function poll() {
+  if (busy) return;
+  busy = true;
+  try {
+    const responses = await Promise.all([
+      fetch('/api/status', { cache: 'no-store' }),
+      fetch('/api/devices', { cache: 'no-store' })
+    ]);
+    if (responses.some(r => !r.ok)) throw Error('Player unavailable');
+    const [status, devices] = await Promise.all(responses.map(r => r.json()));
+    failures = 0;
+
+    // Detect track end when running on ShowBox speaker in playlist mode
+    if (isShowboxAudioSelected() && isPlaying && !isTransitioning) {
+      // Only detect natural track end if track has been playing for at least 6 seconds
+      if (Date.now() - trackStartTime > 6000) {
+        if (lastServerPlaying && !status.playing) {
+          isPlaying = false;
+          handleTrackEnd();
+        }
+      }
+    }
+    lastServerPlaying = status.playing;
+
+    // Status chip & title
+    if (status.playing) {
+      q('running').textContent = status.showbox_playing ? 'Timeline running · ShowBox Speaker' : 'Timeline running';
+      q('running').className = 'chip ok';
+      if (!isPlaying) {
+        isPlaying = true;
+        updatePlayButtonState();
+      }
+    } else if (!isPlaying) {
+      q('running').textContent = 'Stopped / paused';
+      q('running').className = 'chip off';
+    }
+
+    if (status.show) {
+      q('name').textContent = status.show;
+    }
+
+    // Render progress
+    if (isShowboxAudioSelected() || !isPlaying) {
+      q('time').textContent = formatTime(status.pos_ms);
+      q('progress').value = (status.pos_ms / 1000) % 144;
+      q('progress').max = 144;
+    }
+
+    
+    // Update live physical yard visualizer
+    updateVisualizer(status);
+
+        if (status.show && status.show !== activeShowName) {
+      activeShowName = status.show;
+      loadPixelStream(status.show);
+    }
+    currentPosMs = status.pos_ms;
+    q('fresh').textContent = 'Live connection · updated ' + new Date().toLocaleTimeString();
+
+    // Render Devices and Plug Levels
+    const container = q('devices');
+    for (const d of devices) {
+      let card = document.getElementById('device-' + d.id);
+      if (!card) {
+        card = document.createElement('section');
+        card.id = 'device-' + d.id;
+        card.className = 'panel';
+        card.innerHTML = '<div class="bar"><h2></h2><span class="chip connection"></span></div><p class="muted role"></p><div class="plugs"></div>';
+        container.append(card);
+      }
+      card.querySelector('h2').textContent = d.name;
+      const conn = card.querySelector('.connection');
+      conn.textContent = d.connected ? 'Output connected' : (d.kind === 'showbox' ? 'Relay output disconnected' : 'Output disconnected');
+      conn.className = 'chip connection ' + (d.connected ? 'ok' : 'off');
+      card.querySelector('.role').textContent = d.error || (d.kind === 'showbox' ? 'Speaker handles the audio. These indicators refer only to its plug outputs.' : 'Sequence output · last commanded channel levels');
+
+      const row = card.querySelector('.plugs');
+      if (row.children.length !== d.channels) {
+        row.replaceChildren();
+        for (let i = 0; i < d.channels; i++) {
+          let cell = document.createElement('div');
+          cell.className = 'plug';
+          cell.innerHTML = '<span>Channel ' + (i + 1) + '</span><strong>—</strong><span class="small level"></span>';
+          row.append(cell);
+        }
+      }
+
+      [...row.children].forEach((cell, i) => {
+        let lv = status.sent?.[d.id]?.[i];
+        let active = d.connected && Number(lv) > 0;
+        cell.className = 'plug' + (active ? ' on' : '');
+        cell.querySelector('strong').textContent = !d.connected ? 'Inactive' : lv == null ? 'Unknown' : (active ? 'ON' : 'OFF');
+        cell.querySelector('.level').textContent = d.connected && lv != null ? 'Command: ' + lv + ' / 10' : 'No active output connection';
+      });
+    }
+
+    const ids = new Set(devices.map(d => 'device-' + d.id));
+    [...container.children].forEach(c => {
+      if (!ids.has(c.id)) c.remove();
+    });
+
+  } catch (e) {
+    failures++;
+    if (!isPlaying) {
+      q('running').textContent = 'Status unavailable';
+      q('fresh').textContent = 'Connection lost — displayed states may be stale';
+    }
+    document.querySelectorAll('.plug').forEach(c => {
+      c.classList.remove('on');
+      c.querySelector('strong').textContent = 'Unknown';
+    });
+  } finally {
+    busy = false;
+  }
+}
+
+
+// ------------------------------------------------------------ Visualizer Engine
+const mtColors = ['#ff1744', '#ff5252', '#ff9100', '#ffd600', '#00e676', '#1de9b6'];
+
+function updateVisualizer(status) {
+  if (!status) return;
+  const isShowboxPlaying = !!status.showbox_playing || (isPlaying && isShowboxAudioSelected());
+  const sent = status.sent || {};
+  const models = status.models || {};
+
+  // 1. ShowBox Speaker
+  const sbWaves = [q('soundWave1'), q('soundWave2'), q('soundWave3')];
+  if (isShowboxPlaying) {
+    sbWaves.forEach(w => w && (w.style.opacity = '1'));
+    q('vizShowboxChip').textContent = '🔊 ShowBox: Playing Audio';
+    q('vizShowboxChip').className = 'chip ok';
+    q('cardShowbox').classList.add('active');
+    q('badgeShowbox').textContent = 'Streaming';
+    q('badgeShowbox').className = 'mc-badge on';
+  } else {
+    sbWaves.forEach(w => w && (w.style.opacity = '0'));
+    q('vizShowboxChip').textContent = '🔊 ShowBox Audio';
+    q('vizShowboxChip').className = 'chip off';
+    q('cardShowbox').classList.remove('active');
+    q('badgeShowbox').textContent = 'Idle';
+    q('badgeShowbox').className = 'mc-badge';
+  }
+
+  // 2. Asante TapTap 6 AC channels
+  const ttLevels = sent.taptap1 || [0, 0, 0, 0, 0, 0];
+  let ttActive = false;
+  for (let i = 1; i <= 6; i++) {
+    const lv = Number(ttLevels[i - 1] || 0);
+    const bulbGlow = q(`ttBulb${i}`)?.querySelector('.bulb-glow');
+    const bulbCore = q(`ttBulb${i}`)?.querySelector('.bulb-core');
+    if (bulbGlow && bulbCore) {
+      if (lv > 0) {
+        ttActive = true;
+        const norm = lv / 10;
+        bulbGlow.style.opacity = String(Math.max(0.3, norm));
+        bulbCore.setAttribute('fill', '#ffeaa7');
+        bulbCore.setAttribute('stroke', '#fdcb6e');
+      } else {
+        bulbGlow.style.opacity = '0';
+        bulbCore.setAttribute('fill', '#253245');
+        bulbCore.setAttribute('stroke', '#485c7c');
+      }
+    }
+  }
+  if (ttActive) {
+    q('vizTapTapChip').textContent = '⚡ TapTap: AC Firing';
+    q('vizTapTapChip').className = 'chip ok';
+    q('cardTapTap').classList.add('active');
+    q('badgeTapTap').textContent = 'AC Active';
+    q('badgeTapTap').className = 'mc-badge on';
+  } else {
+    q('vizTapTapChip').textContent = '⚡ TapTap AC (6 Outlets)';
+    q('vizTapTapChip').className = 'chip off';
+    q('cardTapTap').classList.remove('active');
+    q('badgeTapTap').textContent = '6 Ch Ready';
+    q('badgeTapTap').className = 'mc-badge';
+  }
+
+  // 3. Ground Arches (Arches, Arches-2, Arches-3)
+  const a1 = Number(models['Arches'] || 0);
+  const a2 = Number(models['Arches-2'] || 0);
+  const a3 = Number(models['Arches-3'] || 0);
+  const archActive = (a1 > 0 || a2 > 0 || a3 > 0);
+
+  const setArch = (idGlow, lv, color) => {
+    const elem = q(idGlow);
+    if (!elem) return;
+    if (lv > 0) {
+      elem.setAttribute('opacity', String(Math.max(0.4, lv / 10)));
+      elem.setAttribute('stroke-width', '6');
+    } else {
+      elem.setAttribute('opacity', '0.1');
+      elem.setAttribute('stroke-width', '4');
+    }
+  };
+  setArch('arch1Glow', a1, '#00e5ff');
+  setArch('arch2Glow', a2, '#00b0ff');
+  setArch('arch3Glow', a3, '#2979ff');
+
+  if (archActive) {
+    q('vizArchesChip').textContent = '🌈 Arches: Chasing';
+    q('vizArchesChip').className = 'chip ok';
+    q('cardArches').classList.add('active');
+    q('badgeArches').textContent = 'Pixels Active';
+    q('badgeArches').className = 'mc-badge on';
+  } else {
+    q('vizArchesChip').textContent = '🌈 3 Ground Arches';
+    q('vizArchesChip').className = 'chip off';
+    q('cardArches').classList.remove('active');
+    q('badgeArches').textContent = '150 px';
+    q('badgeArches').className = 'mc-badge';
+  }
+
+  // 4. MegaTree & Star
+  let treeActive = false;
+  for (let t = 1; t <= 6; t++) {
+    const tlv = Number(models[`MegaTree${t}`] || 0);
+    const la = q(`mt${t}_a`);
+    const lb = q(`mt${t}_b`);
+    const col = mtColors[t - 1];
+    if (la && lb) {
+      if (tlv > 0) {
+        treeActive = true;
+        la.setAttribute('stroke', col);
+        la.setAttribute('stroke-width', '4');
+        la.setAttribute('filter', 'url(#glow)');
+        lb.setAttribute('stroke', col);
+        lb.setAttribute('stroke-width', '4');
+        lb.setAttribute('filter', 'url(#glow)');
+      } else {
+        la.setAttribute('stroke', '#313f56');
+        la.setAttribute('stroke-width', '2.5');
+        la.removeAttribute('filter');
+        lb.setAttribute('stroke', '#313f56');
+        lb.setAttribute('stroke-width', '2.5');
+        lb.removeAttribute('filter');
+      }
+    }
+  }
+
+  // Star
+  const starLv = Number(models['Star'] || 0);
+  const starHalo = q('starHalo');
+  const starPoly = q('starPoly');
+  if (starHalo && starPoly) {
+    if (starLv > 0 || treeActive) {
+      starHalo.setAttribute('opacity', '0.9');
+      starPoly.setAttribute('fill', '#fff9c4');
+      starPoly.setAttribute('stroke', '#ffeb3b');
+      starPoly.setAttribute('filter', 'url(#starGlow)');
+    } else {
+      starHalo.setAttribute('opacity', '0.2');
+      starPoly.setAttribute('fill', '#726d46');
+      starPoly.setAttribute('stroke', '#9c8c36');
+      starPoly.removeAttribute('filter');
+    }
+  }
+
+  if (treeActive) {
+    q('vizTreeChip').textContent = '🌟 MegaTree: Shining';
+    q('vizTreeChip').className = 'chip ok';
+    q('cardMegaTree').classList.add('active');
+    q('badgeMegaTree').textContent = 'Lit (300 px)';
+    q('badgeMegaTree').className = 'mc-badge on';
+  } else {
+    q('vizTreeChip').textContent = '🌟 MegaTree + Star';
+    q('vizTreeChip').className = 'chip off';
+    q('cardMegaTree').classList.remove('active');
+    q('badgeMegaTree').textContent = '300 px';
+    q('badgeMegaTree').className = 'mc-badge';
+  }
+}
+
+
+let treeDensity = '450';
+q('btnMode450').onclick = () => setTreeDensity('450');
+q('btnMode1100').onclick = () => setTreeDensity('1100');
+
+function setTreeDensity(mode) {
+  treeDensity = mode;
+  if (mode === '450') {
+    q('btnMode450').style.background = '#116e60';
+    q('btnMode450').style.borderColor = '#38d9c5';
+    q('btnMode1100').style.background = 'transparent';
+    q('btnMode1100').style.borderColor = 'transparent';
+    q('badgeMegaTree').textContent = '300 px (12 drops)';
+    q('badgeArches').textContent = '150 px (50/arch)';
+    renderTreeDrops(12);
+  } else {
+    q('btnMode1100').style.background = '#116e60';
+    q('btnMode1100').style.borderColor = '#38d9c5';
+    q('btnMode450').style.background = 'transparent';
+    q('btnMode450').style.borderColor = 'transparent';
+    q('badgeMegaTree').textContent = '800 px (24 drops)';
+    q('badgeArches').textContent = '300 px (100/arch)';
+    renderTreeDrops(24);
+  }
+}
+
+function renderTreeDrops(count) {
+  const g = q('vizMegaTreeGroup');
+  // Remove existing leg groups
+  for (let i = 1; i <= 12; i++) {
+    const old = q('mtLegGroup' + i);
+    if (old) old.remove();
+  }
+  const baseCenter = 840;
+  const baseWidth = 180;
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : (i / (count - 1));
+    const bx = (baseCenter - baseWidth/2) + t * baseWidth;
+    const legGrp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    legGrp.id = 'mtLegGroup' + (i + 1);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.id = 'mt_line_' + i;
+    line.setAttribute('x1', '840');
+    line.setAttribute('y1', '90');
+    line.setAttribute('x2', String(bx));
+    line.setAttribute('y2', '370');
+    line.setAttribute('stroke', '#313f56');
+    line.setAttribute('stroke-width', count > 16 ? '1.8' : '2.8');
+    legGrp.appendChild(line);
+    g.appendChild(legGrp);
+  }
+}
+
+
+// ------------------------------------------------------------ Real xLights RGB Pixel Streaming Engine
+let pixelStream = null;
+let pixelHeader = null;
+let activeShowName = null;
+
+async function loadPixelStream(showName) {
+  try {
+    const res = await fetch('/api/shows/' + encodeURIComponent(showName) + '/pixels');
+    if (!res.ok) return;
+    const buf = await res.arrayBuffer();
+    const view = new DataView(buf);
+    const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+    if (magic !== 'PIXX') return;
+    const steps = view.getUint32(4, true);
+    const stepMs = view.getUint16(8, true);
+    const bytesPerStep = view.getUint16(10, true);
+    pixelHeader = { steps, stepMs, bytesPerStep };
+    pixelStream = new Uint8Array(buf, 12);
+    console.log(`Loaded real xLights pixel stream: ${steps} steps @ ${stepMs}ms (${bytesPerStep} bytes/step)`);
+    initExactPixelNodes();
+  } catch (err) {
+    console.error('Failed to load pixel stream:', err);
+  }
+}
+
+// Generate exact 50 pixel nodes for each of the 3 Arches
+function initExactPixelNodes() {
+  const arches = [
+    { id: 'arch1Pixels', cx: 460, rx: 45, ry: 42 },
+    { id: 'arch2Pixels', cx: 560, rx: 45, ry: 42 },
+    { id: 'arch3Pixels', cx: 660, rx: 45, ry: 42 }
+  ];
+  arches.forEach(arch => {
+    const parent = q(arch.id);
+    if (!parent) return;
+    parent.innerHTML = '';
+    for (let i = 0; i < 50; i++) {
+      const angle = Math.PI - (i / 49) * Math.PI; // from 180 deg (left) to 0 deg (right)
+      const px = arch.cx + arch.rx * Math.cos(angle);
+      const py = 370 - arch.ry * Math.sin(angle);
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', px.toFixed(1));
+      circle.setAttribute('cy', py.toFixed(1));
+      circle.setAttribute('r', '2.2');
+      circle.setAttribute('fill', '#1c2538');
+      circle.setAttribute('id', `${arch.id}_node_${i}`);
+      parent.appendChild(circle);
+    }
+  });
+
+  // Generate exact pixel dots along the MegaTree's 12 drops
+  const treeParent = q('vizMegaTreeGroup');
+  if (treeParent) {
+    let treeDotsGroup = q('mtExactDots');
+    if (!treeDotsGroup) {
+      treeDotsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      treeDotsGroup.id = 'mtExactDots';
+      treeParent.appendChild(treeDotsGroup);
+    }
+    treeDotsGroup.innerHTML = '';
+    // 6 V-strands = 12 drops. Each V-strand has 50 pixels (25 up, 25 down)
+    const baseCenter = 840;
+    const baseWidth = 180;
+    const apexX = 840, apexY = 90;
+
+    for (let s = 0; s < 6; s++) {
+      // Strand s: pixels 0..24 go UP leg 1, pixels 25..49 go DOWN leg 2
+      const leg1_idx = s * 2;
+      const leg2_idx = s * 2 + 1;
+      const t1 = leg1_idx / 11;
+      const t2 = leg2_idx / 11;
+      const b1x = (baseCenter - baseWidth/2) + t1 * baseWidth;
+      const b2x = (baseCenter - baseWidth/2) + t2 * baseWidth;
+
+      // Leg 1: up from base to apex
+      for (let p = 0; p < 25; p++) {
+        const frac = p / 24;
+        const x = b1x + (apexX - b1x) * frac;
+        const y = 370 + (apexY - 370) * frac;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', y.toFixed(1));
+        c.setAttribute('r', '2.4');
+        c.setAttribute('fill', '#202a3d');
+        c.setAttribute('id', `mt_px_${s}_${p}`);
+        treeDotsGroup.appendChild(c);
+      }
+      // Leg 2: down from apex to base
+      for (let p = 25; p < 50; p++) {
+        const frac = (p - 25) / 24;
+        const x = apexX + (b2x - apexX) * frac;
+        const y = apexY + (370 - apexY) * frac;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', y.toFixed(1));
+        c.setAttribute('r', '2.4');
+        c.setAttribute('fill', '#202a3d');
+        c.setAttribute('id', `mt_px_${s}_${p}`);
+        treeDotsGroup.appendChild(c);
+      }
+    }
+  }
+}
+
+// High-speed render loop (60 FPS) directly painting the real RGB pixel bytes
+function renderRealPixelFrame(currentPosMs) {
+  if (!pixelStream || !pixelHeader) return;
+  const step = Math.min(pixelHeader.steps - 1, Math.max(0, Math.floor(currentPosMs / pixelHeader.stepMs)));
+  const offset = step * pixelHeader.bytesPerStep;
+
+  // 1. Arch 1 (pixels 0..49 -> offset + 0..149)
+  for (let i = 0; i < 50; i++) {
+    const o = offset + i * 3;
+    const r = pixelStream[o], g = pixelStream[o + 1], b = pixelStream[o + 2];
+    const node = q(`arch1Pixels_node_${i}`);
+    if (node) {
+      if (r > 10 || g > 10 || b > 10) {
+        node.setAttribute('fill', `rgb(${r},${g},${b})`);
+        node.setAttribute('r', '3.4');
+        node.setAttribute('filter', 'url(#glow)');
+      } else {
+        node.setAttribute('fill', '#1c2538');
+        node.setAttribute('r', '2.0');
+        node.removeAttribute('filter');
+      }
+    }
+  }
+
+  // 2. Arch 2 (offset + 150..299)
+  for (let i = 0; i < 50; i++) {
+    const o = offset + 150 + i * 3;
+    const r = pixelStream[o], g = pixelStream[o + 1], b = pixelStream[o + 2];
+    const node = q(`arch2Pixels_node_${i}`);
+    if (node) {
+      if (r > 10 || g > 10 || b > 10) {
+        node.setAttribute('fill', `rgb(${r},${g},${b})`);
+        node.setAttribute('r', '3.4');
+        node.setAttribute('filter', 'url(#glow)');
+      } else {
+        node.setAttribute('fill', '#1c2538');
+        node.setAttribute('r', '2.0');
+        node.removeAttribute('filter');
+      }
+    }
+  }
+
+  // 3. Arch 3 (offset + 300..449)
+  for (let i = 0; i < 50; i++) {
+    const o = offset + 300 + i * 3;
+    const r = pixelStream[o], g = pixelStream[o + 1], b = pixelStream[o + 2];
+    const node = q(`arch3Pixels_node_${i}`);
+    if (node) {
+      if (r > 10 || g > 10 || b > 10) {
+        node.setAttribute('fill', `rgb(${r},${g},${b})`);
+        node.setAttribute('r', '3.4');
+        node.setAttribute('filter', 'url(#glow)');
+      } else {
+        node.setAttribute('fill', '#1c2538');
+        node.setAttribute('r', '2.0');
+        node.removeAttribute('filter');
+      }
+    }
+  }
+
+  // 4. MegaTree 1..6 (offset + 450..1349)
+  let treeLitCount = 0;
+  for (let s = 0; s < 6; s++) {
+    for (let p = 0; p < 50; p++) {
+      const o = offset + 450 + (s * 50 + p) * 3;
+      const r = pixelStream[o], g = pixelStream[o + 1], b = pixelStream[o + 2];
+      const dot = q(`mt_px_${s}_${p}`);
+      if (dot) {
+        if (r > 12 || g > 12 || b > 12) {
+          treeLitCount++;
+          dot.setAttribute('fill', `rgb(${r},${g},${b})`);
+          dot.setAttribute('r', '3.2');
+          dot.setAttribute('filter', 'url(#glow)');
+        } else {
+          dot.setAttribute('fill', '#182133');
+          dot.setAttribute('r', '2.0');
+          dot.removeAttribute('filter');
+        }
+      }
+    }
+  }
+
+  // 5. Star (offset + 1350..1352)
+  const so = offset + 1350;
+  const sr = pixelStream[so], sg = pixelStream[so + 1], sb = pixelStream[so + 2];
+  const starHalo = q('starHalo'), starPoly = q('starPoly');
+  if (starPoly) {
+    if (sr > 10 || sg > 10 || sb > 10 || treeLitCount > 20) {
+      const col = (sr > 10 || sg > 10 || sb > 10) ? `rgb(${sr},${sg},${sb})` : '#ffeb3b';
+      starPoly.setAttribute('fill', col);
+      starPoly.setAttribute('filter', 'url(#starGlow)');
+      if (starHalo) starHalo.setAttribute('opacity', '0.85');
+    } else {
+      starPoly.setAttribute('fill', '#4a472c');
+      starPoly.removeAttribute('filter');
+      if (starHalo) starHalo.setAttribute('opacity', '0.1');
+    }
+  }
+}
+
+// Animation loop
+function animTick() {
+  if (isPlaying) {
+    let nowPos = 0;
+    if (isShowboxAudioSelected()) {
+      // Use timeline clock from status
+      nowPos = currentPosMs || 0;
+    } else {
+      nowPos = audio.currentTime * 1000;
+    }
+    renderRealPixelFrame(nowPos);
+  }
+  requestAnimationFrame(animTick);
+}
+requestAnimationFrame(animTick);
+
+// Start
+loadPlaylistData();
+poll();
+setInterval(poll, 200);
+</script>
+</body>
+</html>
