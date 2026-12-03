@@ -4,253 +4,270 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Lights</title>
-<style>
-  :root { --bg:#0b1020; --card:#151c33; --line:#2a3558; --ink:#eef2ff; --soft:#9aa7c7; --go:#1f8a4c; --stop:#a93226; --amber:#ffb21a; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
-         padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
-  h1 { font-size:24px; margin:0 0 4px; }
-  h2 { font-size:18px; margin:0 0 10px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
-  .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  #status { color:var(--soft); font-size:14px; flex:1; min-width:180px; }
-  button { font:600 15px system-ui,sans-serif; color:#fff; background:#26304f; border:1px solid #3a4772; border-radius:10px;
-           padding:10px 12px; min-height:44px; cursor:pointer; }
-  button:active { transform:scale(.97); }
-  button.go { background:var(--go); border-color:#27ae60; }
-  button.stop { background:var(--stop); border-color:#c0392b; font-size:17px; padding:12px 18px; }
-  button.on { outline:3px solid var(--amber); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; }
-  table { width:100%; border-collapse:collapse; }
-  td { padding:6px 4px; }
-  select, input { font:16px system-ui,sans-serif; background:#0f1630; color:#fff; border:1px solid #3a4772; border-radius:8px;
-                  padding:8px; min-height:40px; width:100%; }
-  .row-del { background:#3b2030; border-color:#6a3348; padding:8px 10px; }
-  #log { font-size:14px; color:var(--soft); white-space:pre-line; margin-top:8px; }
-  a { color:#7fd3ff; }
-  .nav { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; position:sticky; top:0; z-index:5;
-         background:var(--bg); padding:8px 0; }
-  .navbtn { font:600 15px system-ui,sans-serif; color:#fff; text-decoration:none; background:#26304f;
-            border:1px solid #3a4772; border-radius:10px; padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; }
-  .navbtn.go { background:var(--go); border-color:#27ae60; }
-  .card { scroll-margin-top:70px; }
-  .hint { font-size:13px; color:var(--soft); }
-</style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0b0d">
+<title>Light Show</title>
+<link rel="stylesheet" href="anton.css">
 </head>
 <body>
-  <h1>Lights</h1>
-  <div class="hint">Kulp lights + TapTap (the star on channel 3; the showcase also uses the house lights) &middot; the outdoor speaker is never used</div>
-  <nav class="nav">
-    <a class="navbtn go" href="./">Songs &amp; music</a>
-    <a class="navbtn" href="#auto">Auto show</a>
-    <a class="navbtn" href="#music">Music</a>
-    <a class="navbtn" href="#effects">Effects</a>
-    <a class="navbtn" href="#songlights">Song lights</a>
-    <a class="navbtn" href="#setup">Setup</a>
-    <a class="navbtn" href="arcade.html" style="background:#7a3cff;border-color:#9b6bff">Games</a>
-  </nav>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-now" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 8.8l6-.7z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></symbol>
+  <symbol id="i-pattern" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 11h4M8 9v4m7-1h.01M18 10h.01M7.5 6h9A4.5 4.5 0 0 1 21 10.5V15a3 3 0 0 1-5.2 2L14 15h-4l-1.8 2A3 3 0 0 1 3 15v-4.5A4.5 4.5 0 0 1 7.5 6z"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h10m4 0h2M4 17h4m4 0h8"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
 
-  <div class="card top">
-    <span id="status">Checking the Kulp&hellip;</span>
-    <button class="stop" id="off">Lights off</button>
-  </div>
+<header class="appbar">
+  <div class="logo">A</div>
+  <h1>Light Show</h1>
+  <div class="spacer"></div>
+  <div class="pill" id="pill"><span class="dot"></span><span id="status">Connecting…</span></div>
+</header>
 
-  <div class="card" id="auto">
-    <h2>Auto show <span class="hint">(patterns, then 3-2-1 and a song every few minutes &mdash; runs on the Kulp by itself)</span></h2>
-    <div id="autoNow" style="font-size:17px;margin-bottom:8px">&hellip;</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="go" id="autoSong" style="font-size:17px;padding:12px 18px">&#9654; Song now (3-2-1)</button>
-      <button id="autoToggle">Turn auto show off</button>
-      <button id="testNY" style="background:#7a3cff;border-color:#9b6bff">Test New Year countdown</button>
-      <button id="testGN" style="background:#1d2a5a;border-color:#3a4c8a">Preview good night</button>
-      <button id="testXM" style="background:#b8202a;border-color:#e0404a">Test Christmas midnight</button>
-      <label>Song every <select id="autoEvery"><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option></select> min</label>
-      <label>Hours <input id="autoOn" type="time" style="min-height:auto"> to <input id="autoOff" type="time" style="min-height:auto"></label>
-      <button id="autoHours">Save hours</button>
+<main>
+  <!-- NOW -->
+  <section class="page on" id="p-now">
+    <div class="card hero">
+      <div class="eyebrow" id="phaseEyebrow">Auto show</div>
+      <div class="big" id="autoNow">…</div>
+      <div class="sub" id="autoSub"></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="row-btns">
+        <button class="btn primary" id="autoSong"><svg><use href="#i-play"/></svg>Song now</button>
+        <button class="btn danger" id="off"><svg><use href="#i-stop"/></svg>Lights off</button>
+      </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
-      <label>Quieter from <input id="quietFrom" type="time" style="min-height:auto"></label>
-      <label>Music ends <input id="musicUntil" type="time" style="min-height:auto"></label>
-      <button id="quietSave">Save</button>
-      <span class="hint" id="quietNow"></span>
+    <div class="card flush">
+      <div class="srow"><div class="lbl"><b>Auto show</b><span>Patterns, then 3-2-1 and a song</span></div>
+        <label class="switch"><input type="checkbox" id="autoOnSw"><i></i></label></div>
+      <div class="srow"><div class="lbl"><b>Song every</b><span>minutes between songs</span></div>
+        <div class="seg" id="everySeg"></div></div>
+      <div class="srow"><div class="lbl"><b>Volume</b><span id="quietNow">ShowBox speaker</span></div>
+        <div style="width:44%;display:flex;align-items:center;gap:8px"><input id="vol" type="range" min="0" max="80" step="5"><span id="volVal" class="hint" style="min-width:22px">–</span></div></div>
     </div>
-    <div class="hint" style="margin-top:4px">After &ldquo;Quieter from&rdquo; the volume drops 10 every half hour; after &ldquo;Music ends&rdquo; it's patterns only until the lights go off.</div>
-    <h2 style="margin-top:14px">Timing <span class="hint">(if the lights look late, make them earlier)</span></h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span style="min-width:110px">Tree + arches</span><button data-off="music" data-d="50">&minus; earlier</button><span id="offMusic" style="min-width:60px;text-align:center">&mdash;</span><button data-off="music" data-d="-50">later +</button>
+    <div class="hint" style="text-align:center;margin-top:12px" id="songNow"></div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="page" id="p-music">
+    <div class="section-title">Play a song now</div>
+    <div class="tiles" id="musicSongs"></div>
+    <div class="section-title">Lights only, no music</div>
+    <div class="tiles" id="songs"></div>
+  </section>
+
+  <!-- PATTERNS -->
+  <section class="page" id="p-patterns">
+    <div class="section-title">Shows</div>
+    <div class="tiles">
+      <button class="tile" id="showShuffle"><span class="t">Christmas shuffle</span><span class="s">All the patterns, at random</span><span class="ic"><svg><use href="#i-play"/></svg></span></button>
+      <button class="tile" id="showLoop"><span class="t">Christmas loop</span><span class="s">Non-stop, in order</span><span class="ic"><svg><use href="#i-play"/></svg></span></button>
+      <button class="tile" id="showChristmas"><span class="t">Showcase</span><span class="s">2½ min, once</span><span class="ic"><svg><use href="#i-play"/></svg></span></button>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
-      <span style="min-width:110px">House lights</span><button data-off="tap" data-d="50">&minus; earlier</button><span id="offTap" style="min-width:60px;text-align:center">&mdash;</span><button data-off="tap" data-d="-50">later +</button>
+    <div class="section-title">Effects</div>
+    <div class="tiles" id="fx"></div>
+  </section>
+
+  <!-- GAMES -->
+  <section class="page" id="p-games">
+    <div class="card hero">
+      <div class="eyebrow">Tree Arcade</div>
+      <div class="big">Play on the tree</div>
+      <div class="sub">Games on your phone show up on the real tree. When you lose, the countdown and a song start.</div>
+      <div class="row-btns"><a class="btn primary" href="arcade.html"><svg><use href="#i-game"/></svg>Open the games</a></div>
     </div>
-  </div>
+  </section>
 
-  <div class="card" id="music">
-    <h2>Songs with music <span class="hint">(the ShowBox plays the music; everything follows it)</span></h2>
-    <div class="grid" id="musicSongs"></div>
-    <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
-      <span>ShowBox volume</span><input id="vol" type="range" min="0" max="80" step="5" style="flex:1;min-height:auto">
-      <span id="volVal" class="hint">&mdash;</span>
+  <!-- SETTINGS -->
+  <section class="page" id="p-settings">
+    <div class="section-title">Show hours</div>
+    <div class="card flush">
+      <div class="srow"><div class="lbl"><b>Lights on</b></div><input id="autoOn" type="time"></div>
+      <div class="srow"><div class="lbl"><b>Lights off</b><span>a good night show plays just before</span></div><input id="autoOff" type="time"></div>
+      <div class="srow"><div class="lbl"><b>Quieter from</b><span>volume drops 10 every half hour</span></div><input id="quietFrom" type="time"></div>
+      <div class="srow"><div class="lbl"><b>Music ends</b><span>patterns only after this</span></div><input id="musicUntil" type="time"></div>
     </div>
-    <div id="songNow" class="hint" style="margin-top:6px"></div>
-  </div>
-
-  <div class="card" id="showcase">
-    <h2>Showcase <span class="hint">(whole display + house lights + star, about 2&frac12; min)</span></h2>
-    <button class="go" id="showShuffle" style="font-size:17px;padding:12px 18px">Christmas shuffle (non-stop, 26 parts)</button>
-    <button class="go" id="showLoop" style="font-size:17px;padding:12px 18px">Christmas loop (non-stop)</button>
-    <button class="go" id="showChristmas" style="font-size:17px;padding:12px 18px">Christmas showcase (once)</button>
-  </div>
-
-  <div class="card" id="effects">
-    <h2>Effects <span class="hint">(loop until you press Lights off)</span></h2>
-    <div class="grid" id="fx"></div>
-  </div>
-
-  <div class="card" id="songlights">
-    <h2>Song lights <span class="hint">(no music &mdash; for music use the Songs page)</span></h2>
-    <div class="grid" id="songs"></div>
-  </div>
-
-  <div class="card" id="setup">
-    <h2>Setup &mdash; what's plugged into the Kulp</h2>
-    <table>
-      <thead><tr><td class="hint">Port</td><td class="hint">Plays</td><td class="hint">Pixels</td><td></td></tr></thead>
-      <tbody id="ports"></tbody>
-    </table>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-      <button id="add">+ Add a port</button>
-      <button class="go" id="apply">Apply setup</button>
+    <div class="section-title">Timing</div>
+    <div class="card flush">
+      <div class="srow"><div class="lbl"><b>Tree + arches</b><span>earlier if they look late</span></div>
+        <div class="stepper"><button data-off="music" data-d="50" aria-label="earlier">−</button><output id="offMusic">–</output><button data-off="music" data-d="-50" aria-label="later">+</button></div></div>
+      <div class="srow"><div class="lbl"><b>House lights</b><span>TapTap and the star</span></div>
+        <div class="stepper"><button data-off="tap" data-d="50" aria-label="earlier">−</button><output id="offTap">–</output><button data-off="tap" data-d="-50" aria-label="later">+</button></div></div>
     </div>
-    <div id="log"></div>
-    <p class="hint">Arch 1&ndash;3 and tree strands use your show's designs; any pixel count works (the lights are stretched or squeezed to fit).
-      Applying sets the Kulp's ports and rebuilds every song and effect &mdash; it takes about a minute.</p>
-  </div>
+    <div class="section-title">Holiday shows</div>
+    <div class="card flush">
+      <div class="srow"><div class="lbl"><b>New Year countdown</b><span>2½ min, midnight 1 min in</span></div><button class="btn" id="testNY">Test</button></div>
+      <div class="srow"><div class="lbl"><b>Christmas midnight</b><span>2¼ min, midnight 1 min in</span></div><button class="btn" id="testXM">Test</button></div>
+      <div class="srow"><div class="lbl"><b>Good night</b><span>plays before lights off</span></div><button class="btn" id="testGN">Preview</button></div>
+    </div>
+    <div class="section-title">What's plugged into the Kulp</div>
+    <div class="card flush">
+      <div id="ports"></div>
+      <div class="srow" style="gap:10px"><button class="btn" id="add">+ Add a port</button><div class="spacer" style="flex:1"></div><button class="btn primary" id="apply">Apply setup</button></div>
+      <div class="log" id="log"></div>
+    </div>
+    <p class="hint" style="padding:0 6px">Any pixel count works: the lights stretch or squeeze to fit. Applying sets the Kulp's ports and rebuilds every song and effect (about a minute).</p>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabs">
+  <button data-p="now" class="on"><svg><use href="#i-now"/></svg>Now</button>
+  <button data-p="music"><svg><use href="#i-music"/></svg>Music</button>
+  <button data-p="patterns"><svg><use href="#i-pattern"/></svg>Patterns</button>
+  <button data-p="games"><svg><use href="#i-game"/></svg>Games</button>
+  <button data-p="settings"><svg><use href="#i-set"/></svg>Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
 
 <script>
 {
   const $ = id => document.getElementById(id);
-  const NICE = { arch1: 'Arch 1 (left)', arch2: 'Arch 2 (center)', arch3: 'Arch 3 (right)', arches: 'All 3 arches (chained)', star: 'Star' };
+  const NICE = { arch1: 'Arch 1 (left)', arch2: 'Arch 2 (centre)', arch3: 'Arch 3 (right)', arches: 'All 3 arches', star: 'Star' };
   const SONG_NAMES = { cdrom: 'CD-ROM Lounge', skating: 'Skating', wizards: 'Wizards in Winter', merry: 'Merry Christmas',
                        carol: 'Carol of the Bells', snow: 'Let It Snow', newyear: 'New Year countdown', xmasmid: 'Christmas midnight' };
   const SPECIAL = ['newyear', 'xmasmid'];
-  const nice = p => NICE[p] || (p.includes('+') ? 'Tree strands ' + p.slice(4).replace('+', ' + ') + ' (zig-zag)' : 'Tree strand ' + p.slice(4));
+  const nice = p => NICE[p] || (p.includes('+') ? 'Strands ' + p.slice(4).replace('+', ' + ') : 'Strand ' + p.slice(4));
   const title = s => s.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  let props = [], playingBtn = null;
+  const pretty = s => (s || '').replace(/^px /, '').replace(/^pic /, '').replace(/^cc /, '').replace(/\b\w/g, c => c.toUpperCase());
+  let props = [], playing = null;
 
   async function api(path, opts) {
-    try { const r = await fetch(path, opts); return await r.json(); } catch (e) { return { ok: false, error: 'Light show server not reachable' }; }
+    try { const r = await fetch(path, opts); return await r.json(); } catch (e) { return { ok: false, error: 'The Kulp isn\'t answering' }; }
   }
-  function mark(btn) { if (playingBtn) playingBtn.classList.remove('on'); playingBtn = btn; if (btn) btn.classList.add('on'); }
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200); }
+  function mark(el) { if (playing) playing.classList.remove('on'); playing = el; if (el) el.classList.add('on'); }
+  const playIcon = '<span class="ic"><svg><use href="#i-play"/></svg></span>';
+  function tile(t, s, onclick) {
+    const b = document.createElement('button'); b.className = 'tile';
+    b.innerHTML = `<span class="t"></span><span class="s"></span>${playIcon}`;
+    b.querySelector('.t').textContent = t; b.querySelector('.s').textContent = s || '';
+    b.onclick = () => onclick(b); return b;
+  }
+
+  /* tabs */
+  function go(p) {
+    document.querySelectorAll('.page').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === p));
+    history.replaceState(null, '', '#' + p); window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.p));
+  if (location.hash && $('p-' + location.hash.slice(1))) go(location.hash.slice(1));
+
+  /* status pill */
   async function refresh() {
-    const r = await api('/kulp/status');
-    if (!r.ok) { $('status').textContent = r.error || 'Kulp not answering'; return; }
-    $('status').textContent = r.status === 'playing' ? 'Playing: ' + (r.sequence || '').replace(/-kulp\.fseq$/, '').replace(/^fx-/, '') : 'Lights off / idle';
+    const r = await api('/kulp/status'); const pill = $('pill');
+    if (!r.ok) { $('status').textContent = 'Kulp offline'; pill.className = 'pill off'; return; }
+    const live = r.status === 'playing';
+    pill.className = 'pill' + (live ? ' live' : '');
+    const seq = (r.sequence || '').replace(/-kulp\.fseq$/, '').replace(/^fx-/, '');
+    $('status').textContent = live ? (seq.startsWith('patterns: ') ? pretty(seq.slice(10)) : seq.startsWith('song: ') ? (SONG_NAMES[seq.slice(6)] || seq.slice(6)) : seq) : 'Idle';
   }
+
+  /* songs, effects, setup */
   function portRow(p) {
-    const tr = document.createElement('tr');
-    const port = document.createElement('select');
+    const row = document.createElement('div'); row.className = 'port';
+    const port = document.createElement('select'); port.className = 'field';
     for (let i = 1; i <= 16; i++) port.add(new Option('Port ' + i, i));
     port.value = p.port;
-    const prop = document.createElement('select');
-    props.forEach(x => prop.add(new Option(nice(x), x)));
-    prop.value = p.prop;
-    const px = document.createElement('input');
+    const prop = document.createElement('select'); prop.className = 'field';
+    props.forEach(x => prop.add(new Option(nice(x), x))); prop.value = p.prop;
+    const px = document.createElement('input'); px.className = 'field';
     px.type = 'number'; px.min = 1; px.max = 1000; px.value = p.pixels; px.inputMode = 'numeric';
     prop.onchange = () => { if (!px.dataset.touched) px.value = prop.value === 'arches' ? 300 : (prop.value.startsWith('arch') || prop.value.includes('+')) ? 100 : 50; };
     px.oninput = () => { px.dataset.touched = 1; };
-    const del = document.createElement('button');
-    del.className = 'row-del'; del.textContent = '✕'; del.onclick = () => tr.remove();
-    [port, prop, px, del].forEach(el => { const td = document.createElement('td'); td.appendChild(el); tr.appendChild(td); });
-    $('ports').appendChild(tr);
+    const del = document.createElement('button'); del.className = 'x'; del.textContent = '✕'; del.setAttribute('aria-label', 'remove'); del.onclick = () => row.remove();
+    row.append(port, prop, px, del); $('ports').appendChild(row);
   }
   async function load() {
     const r = await api('/kulp/setup');
-    if (!r.ok) { $('status').textContent = r.error; return; }
+    if (!r.ok) { toast(r.error); return; }
     props = r.props;
-    $('ports').innerHTML = '';
-    r.setup.ports.forEach(portRow);
+    $('ports').innerHTML = ''; r.setup.ports.forEach(portRow);
     $('fx').innerHTML = '';
-    r.effects.forEach(name => {
-      const b = document.createElement('button'); b.textContent = title(name);
-      b.onclick = async () => { const x = await api('/kulp/fx?name=' + name); if (x.ok) mark(b); else alert(x.error); refresh(); };
-      $('fx').appendChild(b);
-    });
+    r.effects.forEach(name => $('fx').appendChild(tile(title(name), 'Loops until Lights off', async b => {
+      const x = await api('/kulp/fx?name=' + name); if (x.ok) { mark(b); toast(title(name)); } else toast(x.error); refresh(); })));
     $('songs').innerHTML = '';
-    r.songs.filter(k => !SPECIAL.includes(k)).forEach(key => {
-      const b = document.createElement('button'); b.textContent = SONG_NAMES[key] || key;
-      b.onclick = async () => { const x = await api('/kulp/start?song=' + key); if (x.ok) mark(b); else alert(x.error); refresh(); };
-      $('songs').appendChild(b);
-    });
+    r.songs.filter(k => !SPECIAL.includes(k)).forEach(key => $('songs').appendChild(tile(SONG_NAMES[key] || key, 'Lights only', async b => {
+      const x = await api('/kulp/start?song=' + key); if (x.ok) mark(b); else toast(x.error); refresh(); })));
     $('musicSongs').innerHTML = '';
-    r.songs.filter(k => k !== 'snow' && !SPECIAL.includes(k)).forEach(key => {
-      const b = document.createElement('button'); b.className = 'go'; b.textContent = '▶ ' + (SONG_NAMES[key] || key);
-      b.onclick = async () => { const x = await api('/kulp/play?song=' + key); if (x.ok) mark(b); else alert(x.error); };
-      $('musicSongs').appendChild(b);
-    });
+    r.songs.filter(k => k !== 'snow' && !SPECIAL.includes(k)).forEach(key => $('musicSongs').appendChild(tile(SONG_NAMES[key] || key, 'With music', async b => {
+      const x = await api('/kulp/play?song=' + key); if (x.ok) { mark(b); toast('Starting ' + (SONG_NAMES[key] || key) + '…'); } else toast(x.error); })));
     const v = await api('/kulp/volume');
-    if (v.ok) { $('vol').value = v.volume; $('volVal').textContent = v.volume; }
+    if (v.ok) { $('vol').value = v.volume; $('volVal').textContent = v.volume; paintRange(); }
     if (r.busy) watchApply();
   }
-  $('showShuffle').onclick = async () => { const x = await api('/kulp/show?name=christmas-shuffle'); if (x.ok) mark($('showShuffle')); else alert(x.error); refresh(); };
-  $('showLoop').onclick = async () => { const x = await api('/kulp/show?name=christmas-loop'); if (x.ok) mark($('showLoop')); else alert(x.error); refresh(); };
-  $('showChristmas').onclick = async () => { const x = await api('/kulp/show?name=christmas'); if (x.ok) mark($('showChristmas')); else alert(x.error); refresh(); };
-  $('vol').onchange = async () => { const v = await api('/kulp/volume?v=' + $('vol').value); if (v.ok) $('volVal').textContent = v.volume; };
+  const show = (id, name, label) => $(id).onclick = async () => { const x = await api('/kulp/show?name=' + name); if (x.ok) { mark($(id)); toast(label); } else toast(x.error); refresh(); };
+  show('showShuffle', 'christmas-shuffle', 'Christmas shuffle'); show('showLoop', 'christmas-loop', 'Christmas loop'); show('showChristmas', 'christmas', 'Showcase');
+
+  function paintRange() { const v = $('vol'); v.style.setProperty('--p', (v.value - v.min) / (v.max - v.min) * 100 + '%'); }
+  $('vol').oninput = () => { $('volVal').textContent = $('vol').value; paintRange(); };
+  $('vol').onchange = async () => { const v = await api('/kulp/volume?v=' + $('vol').value); if (v.ok) { $('volVal').textContent = v.volume; toast('Volume ' + v.volume); } };
+
+  /* now playing (songs) */
   setInterval(async () => {
     const s = await api('/kulp/song');
-    $('songNow').textContent = s.ok && s.song ? `Now playing ${SONG_NAMES[s.song] || s.song}: ${s.status} ${Math.floor(s.pos / 60)}:${String(Math.floor(s.pos % 60)).padStart(2, '0')}` + (s.error ? ' - ' + s.error : '') : '';
+    $('songNow').textContent = s.ok && s.song ? `${SONG_NAMES[s.song] || s.song} · ${Math.floor(s.pos / 60)}:${String(Math.floor(s.pos % 60)).padStart(2, '0')}` + (s.error ? ' · ' + s.error : '') : '';
   }, 1500);
-  const PHASE = { patterns: 'Patterns playing', countdown: '3 - 2 - 1 …', song: 'Song playing', game: 'Someone is playing a game — song after it',
-                  night: 'Outside show hours — lights off', manual: 'Paused (you picked something) — back on its own soon' };
-  let autoRefresh = async function () {
+
+  /* auto show */
+  const EVERY = [1, 2, 3, 5, 10];
+  EVERY.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.dataset.n = n;
+    b.onclick = async () => { await api('/kulp/auto?every=' + n); toast(`A song every ${n} min`); autoRefresh(); }; $('everySeg').appendChild(b); });
+  const PHASE = { patterns: 'Light patterns', countdown: '3 · 2 · 1 …', song: 'Song playing', game: 'Someone\'s playing a game',
+                  night: 'Lights off for the night', manual: 'Paused, you picked something', midnight: 'Midnight show!', goodnight: 'Good night…' };
+  let interval = 60;
+  async function autoRefresh() {
     const a = await api('/kulp/auto'); if (!a.ok) return;
-    const m = Math.floor(a.next_in / 60), sec = String(a.next_in % 60).padStart(2, '0');
-    let t = a.on ? (PHASE[a.phase] || a.phase) : 'Auto show is off';
-    if (a.on && a.phase === 'patterns' && a.next_in == null) t += ' · music done for tonight';
-    else if (a.on && a.phase === 'patterns') t += ` · next: ${SONG_NAMES[a.next_song] || a.next_song} in ${m}:${sec}`;
-    if (a.on && a.phase === 'manual') t += ` (${a.paused_for_phone_min} min)`;
-    if (a.phase === 'midnight') t = 'Midnight show playing!';
-    if (a.phase === 'goodnight') t = 'Good night sequence playing - lights off after it';
-    if (a.patterns && a.patterns !== 'christmas-shuffle') t += ` · holiday patterns: ${a.patterns.replace('-', ' ')}`;
-    if (a.midnight_show) t += ` · countdown show at midnight tonight`;
-    $('autoNow').textContent = t;
-    $('autoToggle').textContent = a.on ? 'Turn auto show off' : 'Turn auto show on';
-    $('autoToggle').dataset.on = a.on ? 1 : 0;
-    if (document.activeElement !== $('autoEvery')) $('autoEvery').value = a.every_min;
+    interval = (a.every_min || 1) * 60;
+    $('phaseEyebrow').textContent = a.on ? 'Auto show · on' : 'Auto show · off';
+    $('autoNow').textContent = a.on ? (PHASE[a.phase] || a.phase) : 'Auto show is off';
+    let sub = '';
+    if (a.on && a.phase === 'patterns' && a.next_in == null) sub = 'Music is done for tonight';
+    else if (a.on && a.phase === 'patterns') sub = `Next: ${SONG_NAMES[a.next_song] || a.next_song} in ${Math.floor(a.next_in / 60)}:${String(a.next_in % 60).padStart(2, '0')}`;
+    else if (a.phase === 'game') sub = 'A song starts when they finish';
+    else if (a.phase === 'manual') sub = `Back on its own in ${a.paused_for_phone_min} min`;
+    else if (a.phase === 'goodnight') sub = 'Lights off after this';
+    if (a.patterns && a.patterns !== 'christmas-shuffle') sub += (sub ? ' · ' : '') + 'Holiday patterns';
+    if (a.midnight_show) sub += (sub ? ' · ' : '') + 'Countdown show at midnight';
+    $('autoSub').textContent = sub;
+    $('bar').style.width = (a.on && a.phase === 'patterns' && a.next_in != null) ? Math.max(0, Math.min(100, (1 - a.next_in / interval) * 100)) + '%' : (a.phase === 'song' ? '100%' : '0%');
+    $('autoOnSw').checked = !!a.on;
+    document.querySelectorAll('#everySeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === a.every_min));
     if (!$('autoOn').value && a.hours) { const [x, y] = a.hours.split('-'); $('autoOn').value = x; $('autoOff').value = y; }
-  };
-  $('testGN').onclick = async () => { await api('/kulp/auto?goodnight=now'); };
-  $('testNY').onclick = async () => { if (confirm('Play the New Year countdown now? (2½ min, midnight is 1 minute in)')) await api('/kulp/auto?holiday=newyear'); };
-  $('testXM').onclick = async () => { if (confirm('Play the Christmas midnight show now? (2¼ min, midnight is 1 minute in)')) await api('/kulp/auto?holiday=xmasmid'); };
-  $('autoSong').onclick = async () => { await api('/kulp/auto?song=now'); mark(null); autoRefresh(); };
-  $('autoToggle').onclick = async () => { await api('/kulp/auto?on=' + ($('autoToggle').dataset.on === '1' ? 0 : 1)); autoRefresh(); };
-  $('autoEvery').onchange = async () => { await api('/kulp/auto?every=' + $('autoEvery').value); autoRefresh(); };
-  $('autoHours').onclick = async () => { await api(`/kulp/auto?hours=${$('autoOn').value}-${$('autoOff').value}`); autoRefresh(); };
+    if (!$('quietFrom').value && a.quiet_from) { $('quietFrom').value = a.quiet_from; $('musicUntil').value = a.music_until; }
+    $('quietNow').textContent = a.volume_now == null ? 'No music right now' : 'Songs play at ' + a.volume_now + ' right now';
+  }
+  $('autoOnSw').onchange = async () => { await api('/kulp/auto?on=' + ($('autoOnSw').checked ? 1 : 0)); toast($('autoOnSw').checked ? 'Auto show on' : 'Auto show off'); autoRefresh(); };
+  $('autoSong').onclick = async () => { await api('/kulp/auto?song=now'); mark(null); toast('3 · 2 · 1 …'); autoRefresh(); };
+  const saveHours = async () => { if ($('autoOn').value && $('autoOff').value) { await api(`/kulp/auto?hours=${$('autoOn').value}-${$('autoOff').value}`); toast('Show hours saved'); autoRefresh(); } };
+  $('autoOn').onchange = saveHours; $('autoOff').onchange = saveHours;
+  const saveQuiet = async () => { await api(`/kulp/quiet?from=${$('quietFrom').value}&until=${$('musicUntil').value}`); toast('Saved'); autoRefresh(); };
+  $('quietFrom').onchange = saveQuiet; $('musicUntil').onchange = saveQuiet;
+  $('testGN').onclick = async () => { await api('/kulp/auto?goodnight=now'); toast('Good night preview'); };
+  $('testNY').onclick = async () => { if (confirm('Play the New Year countdown now?')) { await api('/kulp/auto?holiday=newyear'); toast('New Year countdown'); } };
+  $('testXM').onclick = async () => { if (confirm('Play the Christmas midnight show now?')) { await api('/kulp/auto?holiday=xmasmid'); toast('Christmas midnight'); } };
+
+  /* timing */
   let OFF = { music: 250, tap: 200 };
-  const showOff = () => { $('offMusic').textContent = OFF.music + ' ms'; $('offTap').textContent = '+' + OFF.tap + ' ms'; };
+  const showOff = () => { $('offMusic').textContent = OFF.music + ' ms'; $('offTap').textContent = OFF.tap + ' ms'; };
   api('/kulp/offset').then(o => { if (o.ok) { OFF = { music: o.music, tap: o.tap }; showOff(); } });
   document.querySelectorAll('[data-off]').forEach(b => b.onclick = async () => {
     OFF[b.dataset.off] = Math.max(-500, Math.min(1500, OFF[b.dataset.off] + +b.dataset.d));
     const o = await api(`/kulp/offset?music=${OFF.music}&tap=${OFF.tap}`); if (o.ok) { OFF = { music: o.music, tap: o.tap }; showOff(); }
   });
-  $('quietSave').onclick = async () => { await api(`/kulp/quiet?from=${$('quietFrom').value}&until=${$('musicUntil').value}`); autoRefresh(); };
-  const _ar = autoRefresh;
-  autoRefresh = async () => {
-    await _ar();
-    const a = await api('/kulp/auto'); if (!a.ok) return;
-    if (!$('quietFrom').value && a.quiet_from) { $('quietFrom').value = a.quiet_from; $('musicUntil').value = a.music_until; }
-    $('quietNow').textContent = a.volume_now == null ? 'Right now: patterns only (no music)' : 'Song volume right now: ' + a.volume_now;
-  };
-  autoRefresh(); setInterval(autoRefresh, 2000);
-  $('off').onclick = async () => { await api('/kulp/stop'); mark(null); refresh(); };
+
+  $('off').onclick = async () => { await api('/kulp/stop'); mark(null); toast('Lights off'); refresh(); };
   $('add').onclick = () => {
-    const used = [...$('ports').querySelectorAll('tr')].map(tr => +tr.querySelector('select').value);
+    const used = [...$('ports').querySelectorAll('.port')].map(r => +r.querySelector('select').value);
     let port = 1; while (used.includes(port) && port < 16) port++;
     portRow({ port, prop: 'arch1', pixels: 100 });
   };
   $('apply').onclick = async () => {
-    const ports = [...$('ports').querySelectorAll('tr')].map(tr => {
-      const [port, prop] = tr.querySelectorAll('select'); const px = tr.querySelector('input');
+    const ports = [...$('ports').querySelectorAll('.port')].map(r => {
+      const [port, prop] = r.querySelectorAll('select'); const px = r.querySelector('input');
       return { port: +port.value, prop: prop.value, pixels: +px.value };
     });
     $('log').textContent = 'Applying…';
@@ -266,10 +283,11 @@
       if (!r.busy) break;
       await new Promise(res => setTimeout(res, 1500));
     }
-    $('apply').disabled = false;
-    refresh();
+    $('apply').disabled = false; refresh();
   }
-  load(); refresh(); setInterval(refresh, 4000);
+
+  load(); refresh(); autoRefresh();
+  setInterval(refresh, 4000); setInterval(autoRefresh, 2000);
 }
 </script>
 </body>

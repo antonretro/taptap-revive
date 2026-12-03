@@ -2,49 +2,64 @@
 <html lang="en"><head><meta charset="utf-8"><title>Tree Arcade – 10×50 simulator</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:dark}
-body{margin:0;background:#070b14;color:#e8eefc;font:15px system-ui,sans-serif;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:24px;min-height:100vh;box-sizing:border-box;flex-wrap:wrap}
+/* Anton UI look (same tokens as anton.css / AntonCut), kept inline so the visitor page stays one file */
+:root{color-scheme:dark;--bg0:#0b0b0d;--bg1:#151518;--bg2:#1e1e22;--win:#222227;--line:#2c2c32;--fill:#28282e;--fill-press:#404048;
+  --text:#e4e4e9;--dim:#8a8a94;--accent:#e60012;--ok:#48c778;--warn:#f0b232;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"SF Pro Text",Roboto,sans-serif}
+*{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg0);color:var(--text);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:24px;min-height:100vh;box-sizing:border-box;flex-wrap:wrap}
+button,input,select{font:inherit}
+a{color:#4f8cff}
 .yard{display:flex;flex-direction:column;align-items:center;gap:10px}
-canvas{background:#02040a;border-radius:10px}
-#status{font-size:13px;color:#9fb0d0;text-align:center;min-height:36px;max-width:260px}
-.phone{width:300px;height:600px;border:10px solid #1c2233;border-radius:36px;background:#0e1424;padding:18px;box-sizing:border-box;display:flex;flex-direction:column}
-.scr{display:none;flex:1;flex-direction:column;gap:12px}
+canvas{background:#050507;border-radius:12px;border:1px solid var(--line)}
+#status{font-size:13px;color:var(--dim);text-align:center;min-height:36px;max-width:260px}
+.phone{width:320px;height:620px;border:1px solid var(--line);border-radius:28px;background:var(--bg1);padding:18px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.scr{display:none;flex:1;flex-direction:column;gap:12px;animation:rise .22s ease}
 .scr.on{display:flex}
-h1{font-size:20px;margin:4px 0}
-.big{font-size:26px;font-weight:700;padding:22px;border-radius:18px;border:0;background:#2fbf71;color:#fff;cursor:pointer;margin-top:auto;margin-bottom:auto}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:21px;font-weight:700;margin:4px 0;letter-spacing:.1px}
+.big{font-size:22px;font-weight:700;padding:20px;border-radius:16px;border:0;background:var(--accent);color:#fff;cursor:pointer;margin-top:auto;margin-bottom:auto;box-shadow:0 8px 26px rgba(230,0,18,.3);transition:transform .08s,filter .15s}
+.big:active{transform:scale(.97)} .big:hover{filter:brightness(1.08)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{padding:18px 8px;border-radius:14px;border:0;font-weight:700;font-size:16px;color:#fff;cursor:pointer}
-.tile.surprise{grid-column:span 2;background:#5a4bd6}
-.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;justify-content:center;margin-top:auto}
-button.k{border:0;border-radius:14px;background:#26304a;color:#fff;font-size:22px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-button.k:active,button.k.down{background:#3b4a70}
-.abtn{background:#c0392b!important;border-radius:50%!important;font-weight:800}
+.tile{padding:16px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.08);font-weight:700;font-size:15px;color:#fff;cursor:pointer;transition:transform .08s,filter .15s}
+.tile:active{transform:scale(.96)} .tile:hover{filter:brightness(1.1)}
+.tile.surprise{grid-column:span 2;background:#a855f7}
+.pad{display:grid;grid-template-columns:repeat(3,66px);grid-template-rows:repeat(3,66px);gap:8px;justify-content:center;margin-top:auto}
+button.k{border:1px solid var(--line);border-radius:16px;background:var(--fill);color:var(--text);font-size:22px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .1s,transform .06s}
+button.k:active,button.k.down{background:var(--fill-press);transform:scale(.95)}
+.abtn{background:var(--accent)!important;border-color:transparent!important;color:#fff!important;border-radius:50%!important;font-weight:800;box-shadow:0 6px 20px rgba(230,0,18,.35)}
 .lanes{display:none;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:auto;height:170px}
-.score{font-size:32px;font-weight:800}
-.muted{color:#8a98b8;font-size:13px}
-.cart{background:#9aa0ad;color:#222;border-radius:8px 8px 4px 4px;padding:8px 8px 14px;font-weight:800;font-size:13px;cursor:pointer;border:0;position:relative;box-shadow:inset 0 -6px 0 #7a808c}
+.score{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.muted{color:var(--dim);font-size:13px}
+.cart{background:#9aa0ad;color:#222;border-radius:8px 8px 4px 4px;padding:8px 8px 14px;font-weight:800;font-size:13px;cursor:pointer;border:0;position:relative;box-shadow:inset 0 -6px 0 #7a808c;transition:transform .08s}
+.cart:active{transform:scale(.96)}
 .cart .lbl{display:block;border-radius:4px;padding:16px 4px;color:#fff;font-size:15px;margin-bottom:4px}
 .cart.surprise{grid-column:span 2}
-.slot{height:90px;border:3px dashed #39435e;border-radius:12px;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;margin-top:auto}
+.slot{height:90px;border:2px dashed var(--line);border-radius:14px;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;margin-top:auto}
 .slot .cart{width:120px;animation:insert 1s ease-in forwards}
 @keyframes insert{0%{transform:translateY(-140px)}70%{transform:translateY(10px)}100%{transform:translateY(10px)}}
-.np{background:#161e33;border-radius:14px;padding:12px}
+.np{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
 .np b{font-size:17px}
-.bar{height:6px;background:#26304a;border-radius:3px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:#2fbf71}
-.orient{background:#22304f;border-radius:10px;padding:6px 10px;font-size:13px}
-.sim{font-size:13px;color:#9fb0d0;display:flex;gap:8px;align-items:center}
-.sim button{background:#26304a;color:#fff;border:0;border-radius:6px;width:28px;height:28px;cursor:pointer}
-.quit{background:none;border:0;color:#8a98b8;text-decoration:underline;cursor:pointer;align-self:flex-start;padding:0}
+.bar{height:6px;background:var(--bg0);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ff6a5e);border-radius:inherit}
+.orient{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;color:var(--dim)}
+.sim{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:center}
+.sim button{background:var(--fill);color:var(--text);border:1px solid var(--line);border-radius:8px;min-width:30px;height:30px;cursor:pointer}
+.sim input[type=range]{accent-color:var(--accent)}
+.sim input[type=checkbox]{accent-color:var(--ok)}
+.quit{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;align-self:flex-start;padding:0}
+#vbar{border:1px solid var(--line);background:radial-gradient(120% 160% at 100% 0%,rgba(230,0,18,.18),transparent 55%),var(--bg1)!important;border-radius:18px!important}
+#vVote .tile{background:var(--bg2)!important;border:1px solid var(--line);color:var(--text);font-weight:600}
+#vVote .tile:hover{border-color:var(--accent)}
 </style></head>
 <body>
 <div class="yard">
   <canvas id="tree"></canvas>
   <div id="status"></div>
-  <button class="big" id="cdBtn" style="font-size:15px;padding:10px 16px;margin:0;background:#c0392b">▶ Start tonight's show (countdown)</button>
+  <button class="big" id="cdBtn" style="font-size:15px;padding:10px 16px;margin:0">▶ Start tonight's show (countdown)</button>
   <div class="sim">🔊 Volume <input type="range" id="vol" min="0" max="100" value="25"> <button id="mute" style="width:auto;padding:0 8px">Mute</button></div>
   <div class="sim" style="flex-wrap:wrap;max-width:300px;justify-content:center">
-    <a href="lights.html" style="color:#7fd3ff;margin-right:10px">&larr; Lights</a><label><input type="checkbox" id="realOut" checked> 📡 Send to real tree</label>
+    <a href="lights.html" style="margin-right:10px">&larr; Lights</a><label><input type="checkbox" id="realOut" checked> 📡 Send to real tree</label>
     <label title="Leave off: the Light Show Tester Setup page handles your wiring"><input type="checkbox" id="serp"> zig-zag wiring (leave off)</label>
     <label>Brightness <input type="range" id="bright" min="5" max="100" value="40" style="width:70px"></label>
     <button id="wtest" style="width:auto;padding:0 8px">Wiring test</button>
@@ -78,7 +93,7 @@ button.k:active,button.k.down{background:#3b4a70}
     <div class="slot" id="slot"></div>
   </div>
   <div class="scr" id="s-game">
-    <div id="songWait" style="display:none;background:#5a3a00;color:#ffd890;border-radius:10px;padding:8px;font-size:13px;font-weight:700">🎶 A song is playing on the lights. Your game goes on the tree as soon as it ends.</div>
+    <div id="songWait" style="display:none;background:rgba(240,178,50,.14);color:#f0b232;border:1px solid rgba(240,178,50,.35);border-radius:10px;padding:8px;font-size:13px;font-weight:700">🎶 A song is playing on the lights. Your game goes on the tree as soon as it ends.</div>
     <div class="orient">📱 Hold upright · <span id="timeLeft">no time limit</span></div>
     <div class="muted" id="gname"></div>
     <div class="score" id="score">0</div>
@@ -97,7 +112,7 @@ button.k:active,button.k.down{background:#3b4a70}
         <button class="k" style="font-size:13px;padding:6px" data-tool="fill">🪣 Fill all</button>
         <button class="k" style="font-size:13px;padding:6px" data-tool="clear">🗑 Clear</button>
         <div class="muted">Effect</div>
-        <select id="fxSel" style="background:#26304a;color:#fff;border:0;border-radius:8px;padding:6px"><option value="none">Still</option><option value="twinkle">✨ Twinkle</option><option value="wave">🌊 Wave</option><option value="rainbow">🌈 Rainbow</option></select>
+        <select id="fxSel" style="background:#1e1e22;color:#e4e4e9;border:1px solid #2c2c32;border-radius:8px;padding:6px"><option value="none">Still</option><option value="twinkle">✨ Twinkle</option><option value="wave">🌊 Wave</option><option value="rainbow">🌈 Rainbow</option></select>
       </div>
     </div>
     <button class="quit" id="quitBtn">Quit to show</button>
