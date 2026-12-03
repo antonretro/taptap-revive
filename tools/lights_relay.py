@@ -31,6 +31,12 @@ KEY = KEY_FILE.read_text().strip()
 HOME_FILE = HERE / "home.json"            # {"lat": .., "lon": .., "radius_m": 300} - where the show is
 PASS_HOURS = 3
 PASSES = {}                                # pass -> expiry time
+# Nobody may use the location check to hunt for the house (send made-up spots until one says "yes"):
+# each phone/IP gets a few checks an hour, and if lots of checks fail all over, checks pause for everyone.
+CHECKS_PER_IP_HOUR = 4
+FAILS_ALL_HOUR = 30
+CHECKS = {}                                # ip -> [times]
+FAILS = []                                 # times of "too far" answers
 
 
 def home():
@@ -170,15 +176,24 @@ async def api_here(req):
     h = home()
     if h is None:
         return web.json_response({"ok": True, "pass": ""})
+    now = time.time()
+    who = ip_of(req)
+    mine = [x for x in CHECKS.get(who, []) if now - x < 3600]
+    FAILS[:] = [x for x in FAILS if now - x < 3600]
+    if len(mine) >= CHECKS_PER_IP_HOUR or len(FAILS) >= FAILS_ALL_HOUR:
+        return web.json_response({"ok": False, "error": "later"})
+    CHECKS[who] = mine + [now]
+    if len(CHECKS) > 5000:
+        CHECKS.clear()
     try:
         b = await req.json()
         d = metres(float(b["lat"]), float(b["lon"]), h["lat"], h["lon"])
-        acc = min(float(b.get("acc") or 0), 200.0)
+        acc = min(max(float(b.get("acc") or 0), 0.0), 100.0)
     except Exception:
         return web.json_response({"ok": False}, status=400)
     if d - acc > h.get("radius_m", 300):
+        FAILS.append(now)
         return web.json_response({"ok": False, "error": "far"})
-    now = time.time()
     for k in [k for k, e in PASSES.items() if e < now]:
         PASSES.pop(k, None)
     tok = secrets.token_urlsafe(16)

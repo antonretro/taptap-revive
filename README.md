@@ -84,7 +84,8 @@ Raspberry Pi / BeagleBone running [FPP](https://github.com/FalconChristmas/fpp))
 - 🎮 **Games on the tree**: visitors scan a QR code on your lawn sign, play a game on their phone, and it shows up on
   the tree. When they lose, the countdown and a song start. One player at a time, with a line.
   **Only people at the show can play or vote**: the phone shares its location once (it isn't kept), so someone
-  in another town who finds the link can't run your lights.
+  in another town who finds the link can't run your lights. Your home's spot stays on your server, is never shown,
+  and checks are rate-limited so nobody can hunt for it by guessing.
 - 🗳 **Vote for the next song** from the same page.
 - 📱 **Control it from your phone**: song now, volume, show hours, timing, holiday tests.
 - 💡 **TapTap house lights and the star follow the show**, too.
@@ -112,8 +113,8 @@ your home network is opened to the internet.
 | Device | Status |
 |---|---|
 | Asante TapTap (1st gen) | 🟢 **Live light control works on real hardware** (our own show uses it). Storing new shows on the box: not yet |
-| Asante TapTap II | 🟡 Same system as 1st gen, **testers wanted** |
-| Asante TapTap 3 | 🔴 Uses a different system, **being worked on**. TapTap 3 owners: [issue #1](../../issues/1) |
+| Asante TapTap II | 🟡 Has **Wi-Fi like the 1st gen** (which we control) **plus Bluetooth**. Wi-Fi control should work the same way: **testers wanted**. Bluetooth control: not yet |
+| Asante TapTap 3 | 🔴 **Wi-Fi + Bluetooth**, but its Wi-Fi commands are different from the older boxes: **being worked on**. TapTap 3 owners: [issue #1](../../issues/1) |
 | ShowBox (WiiMu/LinkPlay, 6 outlets + speaker) | 🟢 Music and outlets, used in our show |
 | FPP controllers (Kulp, Falcon, Pi/BeagleBone) | 🟢 Pixels + the show brain, tested on a Kulp K16 |
 | WLED RGB controllers | 🟡 Supported (DDP), testers wanted |

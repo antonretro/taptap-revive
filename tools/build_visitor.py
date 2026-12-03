@@ -74,6 +74,7 @@ function getPass(){            // only people at the show can play or vote: the 
         body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy})});
         const x=await r.json();
         if(x.ok){localStorage.setItem('lsPass',JSON.stringify({t:x.pass,exp:Date.now()+(x.hours||3)*3600e3-60e3}));vSay('');res(x.pass);}
+        else if(x.error==='later'){vSay('📍 Too many location checks right now - please try again in a little while.');res(null);}
         else{vSay('🎄 Playing on the tree and voting are only for people at the light show. Come see it in person!');res(null);}
       }catch(e){res(null);}
     },()=>{vSay('📍 To play on the real tree, allow your location (we only check you\'re at the show - it isn\'t kept).');res(null);},
