@@ -85,7 +85,11 @@ class Engine:
         self.live = {}            # (dev, ch) -> level, manual overrides (live pads)
         self.task = None
         self.preview = True
+        self.local_audio = False  # "computer" mode: real lights, music from this computer's browser
         self.preview_token = uuid.uuid4().hex
+
+    def mode(self):
+        return "preview" if self.preview else ("computer" if self.local_audio else "live")
 
     def now_ms(self):
         if not self.playing:
@@ -174,7 +178,7 @@ async def cancel_playlist():
 
 
 async def start_show(name, mode, not_before=None):
-    if mode not in ("live", "preview"):
+    if mode not in ("live", "preview", "computer"):
         raise web.HTTPBadRequest(text="Choose computer preview or live playback")
     name = safe_name(name)
     p = SHOWS / (name + ".json")
@@ -185,13 +189,19 @@ async def start_show(name, mode, not_before=None):
     blockers = [c['message'] for c in issues if c['level']=='error']
     if blockers and mode == 'live':
         raise web.HTTPBadRequest(text='; '.join(blockers))
-    if mode == "preview":
+    if mode == "computer":               # only a missing song stops it: the music plays in the browser
+        missing = [m for m in blockers if m.startswith('Music file is missing')]
+        if missing:
+            raise web.HTTPBadRequest(text='; '.join(missing))
+    if mode in ("preview", "computer"):
         await showbox_player.stop()
-        engine.preview = True
+        engine.preview = mode == "preview"
+        engine.local_audio = mode == "computer"
         engine.show = json.loads(p.read_text(encoding="utf-8"))
         engine.sync(0, False)
         engine.preview_token = uuid.uuid4().hex
-        return {"ok": True, "show": engine.show, "mode": "preview", "token": engine.preview_token}
+        return {"ok": True, "show": engine.show, "mode": mode, "token": engine.preview_token}
+    engine.local_audio = False
     try:
         return await showbox_player.play(name, not_before=not_before)
     except Exception as exc:
@@ -534,7 +544,7 @@ async def status(_):
                               "showbox_playing": showbox_player.is_playing,
                               "sent": {d.id: d.last for d in rig.devs.values()},
                               "models": engine.model_frame(),
-                              "mode": "preview" if engine.preview else "live",
+                              "mode": engine.mode(),
                               "session": engine.preview_token,
                               "duration_ms": (engine.show or {}).get("durationMs", 0),
                               "levels": engine.frame(),
@@ -577,11 +587,12 @@ async def playback_stop(_):
 @routes.post("/api/playback/mode")
 async def playback_mode(req):
     b = await req.json()
-    if b.get("mode") not in ("live", "preview"):
+    if b.get("mode") not in ("live", "preview", "computer"):
         raise web.HTTPBadRequest(text="Unknown playback mode")
     if showbox_player.owns_clock or engine.playing:
         raise web.HTTPConflict(text="Stop playback before switching modes")
     engine.preview = b["mode"] == "preview"
+    engine.local_audio = b["mode"] == "computer"
     return web.json_response({"ok": True})
 
 
@@ -598,6 +609,7 @@ async def playlist_play_now(_):
                 raise web.HTTPBadRequest(text=f"Show not found: {name}")
         await showbox_player.stop()
         engine.preview = False
+        engine.local_audio = False
         playlist_task = asyncio.create_task(run_playlist(config))
         return web.json_response({"ok": True, "message": "Starting playlist now"})
 
@@ -654,7 +666,7 @@ async def device_preferences(req):
 
 @routes.post('/api/playback/pause')
 async def playback_pause(_):
-    if engine.preview: raise web.HTTPConflict(text='Pause computer preview from the device playing its audio')
+    if engine.preview or engine.local_audio: raise web.HTTPConflict(text='Pause from the computer or phone playing the music')
     async with playback_lock:
         if showbox_player.state=='paused':
             await showbox_player.soap('Play',Speed=1)

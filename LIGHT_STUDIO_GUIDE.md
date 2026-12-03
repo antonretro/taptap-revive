@@ -4,8 +4,9 @@ Double-click the Light Studio desktop shortcut. Keep the program folder intact.
 
 - Computer: http://localhost:8765/
 - Phone or another computer: open Use on my phone for this PC's current home-network address. This PC must stay on.
-- Computer preview plays audio in the browser that starts it, without physical outputs.
-- Live playback uses ShowBox audio and the shared light timeline. Connections prepare before each track. The playlist gap includes preparation time; slower preparation can extend the gap.
+- **Practice: on screen only** plays the music in the browser that starts it and shows the lights on screen. Nothing is sent to your boxes.
+- **Real lights + this computer's speaker** plays the music in that browser and sends the lights to your boxes in time with it. Use this if you have a TapTap and no ShowBox. Keep that browser tab open while the show plays.
+- **Real lights + ShowBox speaker** uses ShowBox audio and the shared light timeline. Connections prepare before each track. The playlist gap includes preparation time; slower preparation can extend the gap.
 
 ## Everyday controls
 

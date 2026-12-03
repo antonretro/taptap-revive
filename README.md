@@ -22,6 +22,30 @@ and no internet**.
 > please [tell us](../../issues) what happens on yours.
 > Click **Watch → Custom → Releases** (top right) to hear about new versions.
 
+## 🎄 Just have a TapTap? Start here
+
+You need three things: your **TapTap** plugged in, a **Windows or Mac computer** on the same Wi-Fi, and
+**your own music** (MP3 files). Nothing to buy, no account.
+
+1. Install **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/) (on Windows, tick
+   *Add Python to PATH*).
+2. Download the [latest test release](../../releases) (**Source code (zip)**) and unzip it.
+3. Double-click **Start Light Studio.bat** (Windows) or **Start Light Studio (Mac).command** (Mac).
+4. Click **Open editor window**, then **🔌 Devices** → **Find TapTap**. It finds your box on the Wi-Fi.
+5. Make a show from one of your songs: tap along on **A S D F G H**, or let it compose from the music.
+6. Back on the player, choose **Real lights + this computer's speaker** and press **Play show now**.
+
+**Where does the music come from?** From the computer, so plug in or pair any speaker you like: the computer's
+own speakers, a Bluetooth speaker, or an FM transmitter so people can listen in their car. (The TapTap has a
+speaker inside, but nobody has found a way to use it yet.)
+
+**Does the computer have to stay on?** Yes, while the show plays. The box used to get its shows from Asante's
+cloud, and saving new shows onto it isn't possible yet. An old laptop works well. Want it to run every night
+by itself? See **Show brain** below.
+
+**Is it safe?** It only talks to your box over your own Wi-Fi. Nothing is sent to the internet, and it never
+changes the box's software.
+
 ## What happened
 
 On **February 28, 2026** Asante shut down all of its cloud services. The TapTap app can no longer log in,

@@ -317,6 +317,9 @@ class ShowBoxPlayer:
                 asyncio.create_task(self.on_track_end())
 
     async def stop(self):
+        sb = self.rig.devs.get("showbox1")
+        ours = bool(sb and sb.opts.get("ip")) and (self.is_playing or (self.task is not None and not self.task.done())
+                                                  or self.state in ("playing", "buffering", "paused", "preparing", "error"))
         self.state, self.error = "stopped", ""
         self.is_playing = False
         if self.task and not self.task.done():
@@ -327,10 +330,11 @@ class ShowBoxPlayer:
                 pass
             self.task = None
 
-        try:
-            await self.soap('Stop')
-        except Exception:
-            pass
+        if ours:   # only stop a ShowBox that is set up and that this player started (never someone else's music)
+            try:
+                await self.soap('Stop')
+            except Exception:
+                pass
 
         self.engine.sync(0, False)
         self.engine.live.clear()
