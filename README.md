@@ -58,7 +58,7 @@ your Wi-Fi runs the show live, and the music plays from **any speaker you like**
 2. Download this project (green **Code** button → **Download ZIP**) and unzip it.
 3. Double-click **Start Light Studio.bat** (Windows) or **Start Light Studio (Mac).command** (Mac).
    The first start installs what it needs, then opens `http://localhost:8765/` in your browser.
-4. Go to **🔌 Devices** and click **Find TapTap**: it looks for your box on the Wi-Fi.
+4. Click **Open editor window**, then **🔌 Devices** → **Find TapTap**: it looks for your box on the Wi-Fi.
 5. Load a song (your own MP3) and make a show: tap along on **A S D F G H**, or let it compose from the music.
 
 On your phone: open the address shown under **Use on my phone** (same Wi-Fi). Full guide: [LIGHT_STUDIO_GUIDE.md](LIGHT_STUDIO_GUIDE.md).
