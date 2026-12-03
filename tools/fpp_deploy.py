@@ -52,7 +52,7 @@ def main():
             tar.add(p, p.relative_to(ROOT).as_posix())
     blob = buf.getvalue()
     script = "show_install.sh" if a.install else "show_update.sh"
-    post(f"{base}/api/file/scripts/{script}", (ROOT / "fpp" / script).read_bytes())
+    post(f"{base}/api/file/scripts/{script}", (ROOT / "fpp" / script).read_bytes().replace(b"\r\n", b"\n"))
     print(f"uploading {len(blob) // 1024} KB...")
     print(post(f"{base}/api/file/uploads/show.tgz", blob))
     post(f"{base}/api/command", json.dumps({"command": "Run Script", "args": [script, "", ""]}).encode(),
