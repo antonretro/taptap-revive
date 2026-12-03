@@ -158,7 +158,7 @@ class ShowBoxPlayer:
             return await self._play(show_name, not_before)
 
     async def _play(self, show_name, not_before=None):
-        await self.stop()
+        await self.stop(speaker=True)      # about to use the ShowBox: clear whatever it is playing
 
         show_file = self.shows_dir / f"{show_name}.json"
         if not show_file.exists():
@@ -316,10 +316,9 @@ class ShowBoxPlayer:
             if natural_end and self.on_track_end:
                 asyncio.create_task(self.on_track_end())
 
-    async def stop(self):
-        sb = self.rig.devs.get("showbox1")
-        ours = bool(sb and sb.opts.get("ip")) and (self.is_playing or (self.task is not None and not self.task.done())
-                                                  or self.state in ("playing", "buffering", "paused", "preparing", "error"))
+    async def stop(self, speaker=False):
+        ours = speaker or (self.is_playing or (self.task is not None and not self.task.done())
+                or self.state in ("playing", "buffering", "paused", "preparing", "error"))
         self.state, self.error = "stopped", ""
         self.is_playing = False
         if self.task and not self.task.done():
@@ -330,7 +329,7 @@ class ShowBoxPlayer:
                 pass
             self.task = None
 
-        if ours:   # only stop a ShowBox that is set up and that this player started (never someone else's music)
+        if ours:   # only stop a ShowBox this player started (never someone else's music, never on a plain preview)
             try:
                 await self.soap('Stop')
             except Exception:
