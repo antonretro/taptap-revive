@@ -72,15 +72,19 @@ Raspberry Pi / BeagleBone running [FPP](https://github.com/FalconChristmas/fpp))
 - 🎵 **Songs on a timer**, every 1, 2, 3 or 5 minutes, with a **3-2-1 countdown** on the lights first.
   The music plays on a Wi-Fi speaker (ShowBox/LinkPlay over UPnP) and **the lights wait until the speaker is really
   playing**, then follow its clock, so they stay in sync.
-- 🎄 **Intermissions that never repeat the same way twice**: 49 patterns (snow, candy canes, swirls, bouncing
-  water blobs with physics, bubbles, a shooting star that lights the topper, pixel-art pictures like a snowman,
-  Santa, Rudolph and smiley emojis), shuffled at random with smooth blends, never the same kind twice in a row.
+- 🎄 **Intermissions that never repeat the same way twice**: 56 patterns (snow, candy canes, swirls, bouncing
+  water blobs with physics, bubbles, a shooting star that lights the topper, a wreath, a nativity scene, a cross with
+  angels, flying reindeer, a cat, a black cat in front of the moon, houses slowly buried in snow, pixel-art pictures
+  like a snowman and Santa, and smiley emojis), shuffled at random with smooth blends, never the same kind twice in a
+  row. About half the time a pattern comes out in **different colours** (icy, gold, pink, purple...); pictures keep theirs.
 - 🔉 **Gets quieter as it gets late**, music stops at a set time, then a **good night** sequence puts the lights to
   sleep one by one before they turn off.
 - 🎆 **Holiday specials**: a countdown to midnight with fireworks on **New Year's Eve**, and a Christmas Eve midnight show
   (music made from public-domain tunes, included).
 - 🎮 **Games on the tree**: visitors scan a QR code on your lawn sign, play a game on their phone, and it shows up on
   the tree. When they lose, the countdown and a song start. One player at a time, with a line.
+  **Only people at the show can play or vote**: the phone shares its location once (it isn't kept), so someone
+  in another town who finds the link can't run your lights.
 - 🗳 **Vote for the next song** from the same page.
 - 📱 **Control it from your phone**: song now, volume, show hours, timing, holiday tests.
 - 💡 **TapTap house lights and the star follow the show**, too.

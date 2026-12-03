@@ -856,11 +856,295 @@ def big_smileys(t, st):
     return tree, arch, lv
 
 
+# ------------------------------------------------------------------ 2026-12-02 (5): wreath, cross + angels, manger, reindeer, cats, houses
+C.update({"H": (0.9, 0.9, 0.95), "E": (0.35, 1.0, 0.1), "V": (0.3, 0.05, 0.5), "M": (1.0, 0.85, 0.5)})
+
+
+def spr(rows, yscale=2):
+    """a sprite of any width: rows (top first) -> (w, h) characters, bottom row first, rows repeated yscale times"""
+    out = []
+    for r in reversed(rows):
+        out += [list(r)] * yscale
+    return np.array(out).T
+
+
+def blit(tree, sp, x0, y0, k=1.0, cmap=None):
+    w, h = sp.shape
+    for x in range(w):
+        X = x0 + x
+        if not 0 <= X < W:
+            continue
+        for y in range(h):
+            c = sp[x, y]
+            Y = y0 + y
+            if c in ".K" or not 0 <= Y < H:
+                continue
+            tree[X, Y] = np.array((cmap or {}).get(c, C[c])) * k
+    return tree
+
+
+def stars_bg(st, t, n=26, k=0.5):
+    """a dark night sky full of twinkling stars"""
+    s_ = st.setdefault("stars", [(rng.integers(0, W), rng.integers(0, H), rng.uniform(0, 6.3)) for _ in range(n)])
+    tree = np.zeros((W, H, 3)) + np.array([0.0, 0.004, 0.035]) * (0.6 + 0.4 * yy[None, :, None] / H)
+    for x, y, ph in s_:
+        tree[x, y] += np.array([0.8, 0.8, 1.0]) * k * max(0, math.sin(t * 1.7 + ph)) ** 3
+    return tree
+
+
+def wreath(t, st):
+    """a big green wreath with a red bow, its lights chasing round it and twinkling"""
+    tree = np.zeros((W, H, 3)) + np.array([0.0, 0.004, 0.02])
+    cx, cy = 5.5, 28
+    X, Y = np.meshgrid(xx, yy, indexing="ij")
+    ang = np.arctan2((Y - cy) / 2.0, X - cx)
+    d = np.hypot(X - cx, (Y - cy) / 2.0)
+    ring = (d > 3.0) & (d < 6.2)
+    tex = 0.55 + 0.45 * np.sin(ang * 9 + d * 3)
+    grow = min(1, t / 1.5)
+    ring &= ((ang + math.pi) / (2 * math.pi)) <= grow                 # it draws itself round in a circle
+    tree[ring] = (np.array(C["G"]) * tex[..., None])[ring]
+    bulbs = st.setdefault("bulbs", [(a, rng.uniform(3.6, 5.6)) for a in np.linspace(0, 6.283, 14, endpoint=False)])
+    pal = [C["R"], C["Y"], C["U"], C["H"], C["P"]]
+    for i, (a, r) in enumerate(bulbs):
+        bx, by = int(round(cx + math.cos(a) * r)), int(round(cy + math.sin(a) * r * 2))
+        if ring[min(max(bx, 0), W - 1), min(max(by, 0), H - 1)]:
+            col = np.array(pal[(i + int(t * 3)) % len(pal)])
+            tree[bx, by] = col * (0.6 + 0.4 * math.sin(t * 5 + i))
+    bow = spr(["RR..RR", "RRRRRR", ".RRRR.", "R.RR.R", "R....R"], 1)
+    if t > 1.5:
+        blit(tree, bow, 3, 15)
+    fade = max(0, min(1, (18 - t) / 1.2))
+    arch = np.stack([np.where((((np.arange(100) + int(t * 10) + i * 5) // 5) % 3 == 0)[:, None], np.array(C["R"]) * 0.7,
+                              np.array(C["G"]) * 0.5) for i in range(3)])
+    lv = [5 + 3 * math.sin(t * 3 + c) for c in range(6)]
+    lv[2] = 8
+    return tree * fade, arch * fade, lv
+
+
+ANGEL = [[".Y.", ".H.", "HHH", ".H.", "HHH"], [".Y.", ".H.", "H.H", "HHH", "HHH"]]
+
+
+def cross_angels(t, st):
+    """a glowing golden cross in the middle of the tree with rays of light turning slowly behind it,
+    and little angels with gold haloes flying up past it on both sides, flapping their wings"""
+    tree = stars_bg(st, t, 18, 0.35)
+    X, Y = np.meshgrid(xx, yy, indexing="ij")
+    cx, cy = 5.5, 33
+    ang = np.arctan2((Y - cy) / 2.0, X - cx)
+    rays = np.clip(np.sin(ang * 8 + t * 0.4), 0, 1) ** 2 * np.exp(-np.hypot(X - cx, (Y - cy) / 2) / 7)
+    glow = min(1, t / 3)
+    tree += rays[..., None] * np.array([1.0, 0.75, 0.3]) * 0.5 * glow
+    cross = ((np.abs(X - cx) < 1.0) & (Y >= 10) & (Y <= 44)) | ((np.abs(Y - cy) < 2.0) & (X >= 2) & (X <= 9))
+    pulse = 0.75 + 0.25 * math.sin(t * 1.5)
+    up = Y <= 10 + glow * 40                                          # it lights from the bottom up
+    tree[cross & up] = np.array([1.0, 0.85, 0.55]) * pulse
+    for k, side in enumerate([0, 9]):                                 # two angels on each side, taking turns
+        for j in range(2):
+            ph = (t * 4.0 + j * 27 + k * 13) % 60 - 8
+            fr = ANGEL[int(t * 6 + k) % 2]
+            blit(tree, spr(fr, 1), side + (1 if (int(t * 2 + j) % 2 and side == 0) else 0), int(ph), 0.9)
+    fade = max(0, min(1, (18 - t) / 1.5))
+    arch = np.array([1.0, 0.8, 0.45]) * 0.45 * glow * (0.7 + 0.3 * np.sin(np.arange(100) / 8 + t))[None, :, None] * np.ones((3, 1, 3))
+    lv = [3 + 4 * glow] * 6
+    lv[2] = 10 * glow
+    return tree * fade, arch * fade, lv
+
+
+STABLE = spr([".....BB.....", "....BBBB....", "...BB..BB...", "..BB....BB..", ".BBBBBBBBBB.", ".B........B.",
+              ".B.W....W.B.", ".B.U....b.B.", ".B.U.HH.b.B.", ".B.UYYYYb.B.", ".B..bbbb..B.", ".B..b..b..B."])
+
+
+def manger(t, st):
+    """a quiet night: stars twinkling, a stable with Mary, Joseph and the baby in the manger glowing warm,
+    and one big bright star high above shining a soft beam of light down on them"""
+    tree = stars_bg(st, t, 30, 0.55)
+    sx, sy = 5.5, 44
+    show = min(1, t / 2.5)
+    X, Y = np.meshgrid(xx, yy, indexing="ij")
+    beam = np.exp(-((X - sx) / (0.8 + (sy - Y) * 0.06)) ** 2) * (Y < sy) * (Y > 10) * 0.18 * show
+    tree += beam[..., None] * np.array([1.0, 0.85, 0.5]) * (0.8 + 0.2 * math.sin(t * 2))
+    tw = 0.8 + 0.2 * math.sin(t * 3)                                  # the star
+    for dx, dy, k in [(0, 0, 1), (0, 0, 1), (-1, 0, .6), (1, 0, .6), (0, 2, .6), (0, -2, .6), (0, 1, .9), (0, -1, .9),
+                      (-2, 0, .25 * tw), (2, 0, .25 * tw), (0, 4, .3 * tw), (0, -4, .3 * tw)]:
+        for xx_ in (5, 6):
+            X_ = xx_ + dx
+            if 0 <= X_ < W and 0 <= sy + dy < H:
+                tree[X_, sy + dy] = np.maximum(tree[X_, sy + dy], np.array([1.0, 0.92, 0.7]) * k * tw * show)
+    blit(tree, STABLE, 0, 1, 0.85 * min(1, t / 1.5))
+    for x in range(4, 8):                                             # the warm glow round the manger
+        for y in range(5, 9):
+            tree[x, y] += np.array([1.0, 0.6, 0.15]) * 0.25 * (0.7 + 0.3 * math.sin(t * 2.5 + x))
+    fade = max(0, min(1, (18 - t) / 1.5))
+    arch = np.array([0.02, 0.05, 0.3]) * np.ones((3, 100, 3)) + (rng.random((3, 100, 1)) > 0.97) * 0.6
+    lv = [3, 3, 10 * show * tw, 3, 3, 3]
+    return tree * fade, arch * fade, lv
+
+
+REINDEER_RUN = [spr(["W.W.........", ".WW.W.......", "..WWW.......", "..bb........", ".bbbb.......", "Rbbb........",
+                     "..bbbbbbbbb.", "...bbbbbbbbb", "...bbbbbbbb.", "...b.b..b.b.", "..b...b.b..b"], 2),
+                spr(["W.W.........", ".WW.W.......", "..WWW.......", "..bb........", ".bbbb.......", "Rbbb........",
+                     "..bbbbbbbbb.", "...bbbbbbbbb", "...bbbbbbbb.", "....bb..bb..", "....bb..bb.."], 2)]
+
+
+def reindeer_fly(t, st):
+    """reindeer gallop up into the sky one after another, legs going, Rudolph's nose blinking,
+    leaving a trail of magic sparkles behind them"""
+    tree = stars_bg(st, t, 16, 0.35)
+    sp = st.setdefault("sp", np.zeros((W, H)))
+    sp *= 0.9
+    deer = []
+    for j in range(3):
+        y = (t - j * 5.8) * 9.0 - 22
+        if -22 < y < H:
+            deer.append((j, y))
+            for _ in range(2):                                         # magic dust trailing below
+                yy_ = int(y) - rng.integers(1, 6)
+                if 0 <= yy_ < H:
+                    sp[rng.integers(3, 12), yy_] = 1
+    tree += sp[..., None] * np.array([1.0, 0.85, 0.4]) * 0.7
+    for j, y in deer:
+        fr = REINDEER_RUN[int(t * 8) % 2]
+        nose = 0.4 + 0.6 * (0.5 + 0.5 * math.sin(t * 6))
+        blit(tree, fr, 0, int(y), 1.0, {"R": np.array(C["R"]) * (nose if j == 0 else 0.25)})
+    fade = max(0, min(1, (18 - t) / 1.2))
+    arch = np.array(C["b"]) * 0.4 * np.ones((3, 100, 3))
+    lv = [6 if int(t * 8) % 2 == c % 2 else 3 for c in range(6)]
+    lv[2] = 8
+    return tree * fade, arch * fade, lv
+
+
+CAT = [".O........O.", ".OO......OO.", ".OOOOOOOOOO.", "OOEEOOOOEEOO", "OOOOOPPOOOOO", "SOOOOOOOOOOS",
+       ".OOOKOOKOOO.", "..OOOKKOOO..", "...OOOOOO...", "..OOOOOOOO..", ".OOOOHHOOOO.", ".OOOOHHOOOO.",
+       ".OOOOHHOOOO.", ".OHH.OO.HHO."]
+
+
+def cat(t, st):
+    """a fluffy ginger cat sitting on the tree: it blinks, twitches its ears, swishes its tail,
+    and little hearts float up when it purrs"""
+    tree = np.zeros((W, H, 3)) + np.array([0.02, 0.0, 0.03])
+    rows = list(CAT)
+    if (t % 3.3) < 0.18:                                              # blink
+        rows[3] = "OOKKOOOOKKOO"
+    if (t % 5.1) < 0.25:                                              # ear twitch
+        rows[0] = "..O.......O."
+    body = spr(rows, 2)
+    y0 = 6
+    blit(tree, body, 0, y0, 1.0, {"O": (1.0, 0.42, 0.05), "S": (0.6, 0.6, 0.65)})
+    sw = math.sin(t * 2.2)                                            # the tail swishes beside it
+    for k in range(7):
+        x = int(round(11 + sw * (k / 6) * 2 - (1 if k > 3 else 0)))
+        y = y0 + 2 + k
+        if 0 <= x < W:
+            tree[min(max(x, 0), W - 1), y] = (1.0, 0.42, 0.05)
+    hearts = st.setdefault("h", [])
+    if int(t * 10) % 25 == 0 and (not hearts or hearts[-1][2] < t - 1):
+        hearts.append([rng.integers(1, 10), y0 + 29.0, t])
+    for h_ in hearts:
+        h_[1] += 6 / FPS
+        hx, hy = int(h_[0]), int(h_[1])
+        for dx, dy in [(0, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (2, 1)]:   # a little heart
+            if 0 <= hx + dx < W and 0 <= hy + dy < H:
+                tree[hx + dx, hy + dy] = np.array(C["P"]) * 0.9
+    fade = max(0, min(1, (18 - t) / 1.2)) * min(1, t / 0.8)
+    arch = np.array([1.0, 0.42, 0.05]) * 0.35 * np.ones((3, 100, 3))
+    lv = [4 + 2 * math.sin(t * 4)] * 6                                # purring
+    lv[2] = 7
+    return tree * fade, arch * fade, lv
+
+
+BLACK_CAT = ["..K......K..", "..KK....KK..", "..KKKKKKKK..", "..KEKKKKEK..", "..KKKKKKKK..", "...KKKKKK...",
+             "....KKKK....", "...KKKKKK...", "..KKKKKKKK..", "..KKKKKKKK..", "..KKKKKKKK..", "..KKKKKKKK..",
+             "..KK.KK.KK.."]
+
+
+def black_cat(t, st):
+    """a black cat sitting on a fence in front of a huge full moon, on a purple night: only its glowing
+    green eyes show (blinking), its tail curls, and its shape stands out black against the moon"""
+    tree = np.zeros((W, H, 3))
+    tree += np.array([0.15, 0.02, 0.3]) * (0.25 + 0.75 * (yy[None, :, None] / H))
+    tree += stars_bg(st, t, 14, 0.4) * 0.6
+    X, Y = np.meshgrid(xx, yy, indexing="ij")
+    rise = min(1, t / 3)
+    mcy = 18 + 14 * rise
+    moon = np.hypot(X - 5.5, (Y - mcy) / 2.0)
+    tree[moon < 5.3] = np.array(C["M"]) * 0.95
+    tree += (np.clip(1 - (moon - 5.3) / 2, 0, 1) * (moon >= 5.3))[..., None] * np.array(C["M"]) * 0.25
+    for x in range(W):                                                # the fence
+        for y in range(0, 7):
+            if x % 3 == 1 or y in (2, 5):
+                tree[x, y] = np.array([0.25, 0.1, 0.03])
+    rows = list(BLACK_CAT)
+    eyes = (t % 4) > 0.2
+    if not eyes:
+        rows[3] = "..KKKKKKKK.."
+    cat_ = spr(rows, 2)
+    y0 = 7
+    w_, h_ = cat_.shape
+    for x in range(w_):
+        for y in range(h_):
+            c = cat_[x, y]
+            if c == "K":
+                tree[x, y0 + y] = (0, 0, 0)
+            elif c == "E":
+                tree[x, y0 + y] = np.array(C["E"]) * (0.7 + 0.3 * math.sin(t * 3))
+    for k in range(9):                                                # the tail, curling
+        a = k / 8
+        x = int(round(10 + a * 1.5 + math.sin(t * 1.5 + a * 3) * a * 1.2))
+        y = int(y0 + 1 + a * 12)
+        if 0 <= x < W and 0 <= y < H:
+            tree[x, y] = 0
+    fade = max(0, min(1, (18 - t) / 1.2))
+    arch = np.array([0.2, 0.03, 0.4]) * np.ones((3, 100, 3))
+    lv = [2, 2, 6, 2, 2, 2]
+    return tree * fade, arch * fade, lv
+
+
+HOUSE_A = spr(["..RR..", ".RRRR.", "RRRRRR", "bYbbYb", "bYbbYb", "bbbbbb", "bbOObb", "bbOObb"], 2)
+HOUSE_B = spr(["......", "..GG..", ".GGGG.", "GGGGGG", "SYSSYS", "SYSSYS", "SSOOSS", "SSOOSS"], 2)
+
+
+def snowy_houses(t, st):
+    """two little houses with their windows lit, on a snowy night: the snow keeps falling, piles up on
+    the roofs and the ground, and slowly buries them - until only a warm glow shows through the snow"""
+    tree = stars_bg(st, t, 10, 0.3)
+    blit(tree, HOUSE_A, 0, 0)
+    blit(tree, HOUSE_B, 6, 0)
+    win = (rng.random() > 0.02)
+    snow = np.array([0.75, 0.8, 0.9])
+    level = 22 * min(1, (t / 17) ** 1.3)                               # how deep the snow is
+    bump = st.setdefault("bump", rng.random(W) * 2)
+    roof = [12, 14, 16, 16, 14, 12, 0, 12, 14, 16, 14, 12]
+    for x in range(W):
+        lv_ = level + bump[x] * min(1, t / 4)
+        cap = roof[x] + min(3, t / 4)                                 # snow on the roof
+        for y in range(H):
+            if y < lv_:
+                glow = tree[x, y] * 0.25 if tree[x, y][0] > 0.6 and tree[x, y][2] < 0.2 else 0
+                tree[x, y] = snow * (0.8 + 0.2 * math.sin(x * 3 + y)) + glow
+            elif roof[x] and roof[x] <= y < cap:
+                tree[x, y] = snow
+    fl = st.setdefault("fl", [[rng.uniform(0, W), rng.uniform(0, H), rng.uniform(4, 9)] for _ in range(26)])
+    for f in fl:
+        f[1] -= f[2] / FPS
+        f[0] += math.sin(t + f[2]) * 0.02
+        if f[1] < level:
+            f[1], f[0] = H - 1.0, rng.uniform(0, W)
+        tree[int(f[0]) % W, int(f[1])] = snow
+    fade = max(0, min(1, (19 - t) / 1.5))
+    arch = snow * 0.35 * np.ones((3, 100, 3))
+    lv = [4] * 6
+    lv[2] = 6
+    return tree * fade, arch * fade, lv
+
+
 PATTERNS = [(18, sweater, "knit"), (16, buffalo_plaid, "plaid"), (14, wrapping_paper, "paper"), (16, comet, "comet"),
             (16, gift_rain, "gifts"), (18, fireflies, "fireflies"), (16, ornament_drop, "ornaments"),
             (16, candy_cane_picture, "candy"), (16, bubbles, "bubbles"), (16, shooting_star, "shootingstar"),
             (18, swirl, "swirl"), (17.5, blobs, "blobs"),
-            (18, smileys, "smileys"), (18, big_smileys, "bigsmiley")]
+            (18, smileys, "smileys"), (18, big_smileys, "bigsmiley"),
+            (18, wreath, "wreath"), (18, cross_angels, "holy"), (18, manger, "nativity"), (18, reindeer_fly, "reindeer"),
+            (18, cat, "cat"), (18, black_cat, "blackcat"), (19, snowy_houses, "houses")]
 
 
 # ------------------------------------------------------------------ write the clips

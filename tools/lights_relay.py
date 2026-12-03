@@ -7,10 +7,15 @@
 Visitors can only: play a game on the tree (one player at a time, others wait their turn), see what's
 playing, and vote for the next song (one vote per phone per song slot). Nothing else reaches the Kulp.
 
+Only people AT the show can play or vote (Anthony 2026-12-02: someone in another town who finds the link
+shouldn't be able to run his lights). Once the owner has set the show's spot (home.json, set from
+/lights/?sethome=<key>), a phone has to share its location once; if it's near, it gets a pass for 3 hours.
+Anyone can still see what's playing.
+
     python3 lights_relay.py            (port 8791; the web server forwards /lights/ to it)
 Needs: python3 + aiohttp.  The Kulp's key is in relay_key.txt next to this file (made on first run).
 """
-import asyncio, json, secrets, time
+import asyncio, json, math, secrets, time
 from pathlib import Path
 
 from aiohttp import web, WSMsgType
@@ -22,6 +27,32 @@ KEY_FILE = HERE / "relay_key.txt"
 if not KEY_FILE.exists():
     KEY_FILE.write_text(secrets.token_urlsafe(24))
 KEY = KEY_FILE.read_text().strip()
+
+HOME_FILE = HERE / "home.json"            # {"lat": .., "lon": .., "radius_m": 300} - where the show is
+PASS_HOURS = 3
+PASSES = {}                                # pass -> expiry time
+
+
+def home():
+    try:
+        return json.loads(HOME_FILE.read_text())
+    except Exception:
+        return None
+
+
+def metres(lat1, lon1, lat2, lon2):
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def has_pass(token):
+    if home() is None:                     # no spot set yet: everyone may play
+        return True
+    exp = PASSES.get(token or "")
+    return exp is not None and exp > time.time()
+
 
 S = {"kulp": None, "status": {}, "kulp_seen": 0.0,
      "player": None, "player_last": 0.0, "queue": [],          # websockets of visitors
@@ -62,6 +93,7 @@ def public_state():
     st["votes"] = S["votes"]
     st["playing_now"] = S["player"] is not None
     st["waiting"] = len(S["queue"])
+    st["need_location"] = home() is not None
     return st
 
 
@@ -84,7 +116,10 @@ async def ws_play(req):
                         await k.send_bytes(msg.data)
                     except Exception:
                         pass
-            elif msg.type == WSMsgType.TEXT and msg.data == "want":   # pressed Play: get in line
+            elif msg.type == WSMsgType.TEXT and msg.data.split(":")[0] == "want":   # pressed Play: get in line
+                if not has_pass(msg.data.partition(":")[2]):
+                    await tell(ws, {"type": "turn", "yours": False, "need_location": True})
+                    continue
                 if ws is not S["player"] and ws not in S["queue"]:
                     S["queue"].append(ws)
                 await update_queue()
@@ -109,9 +144,13 @@ async def api_state(req):
 
 async def api_vote(req):
     try:
-        song = (await req.json()).get("song")
+        body = await req.json()
+        song = body.get("song")
     except Exception:
         return web.json_response({"ok": False}, status=400)
+    if not has_pass(body.get("pass")):
+        return web.json_response({"ok": False, "need_location": True,
+                                  "error": "Voting is for people at the light show - share your location to vote"})
     songs = S["status"].get("songs") or []
     if song not in songs:
         return web.json_response({"ok": False, "error": "unknown song"}, status=400)
@@ -124,6 +163,45 @@ async def api_vote(req):
     if k is not None and not k.closed:
         await tell(k, {"type": "votes", "votes": S["votes"]})
     return web.json_response({"ok": True, "votes": S["votes"]})
+
+
+async def api_here(req):
+    """a phone says where it is: near the show -> a pass for a few hours (the location isn't kept)"""
+    h = home()
+    if h is None:
+        return web.json_response({"ok": True, "pass": ""})
+    try:
+        b = await req.json()
+        d = metres(float(b["lat"]), float(b["lon"]), h["lat"], h["lon"])
+        acc = min(float(b.get("acc") or 0), 200.0)
+    except Exception:
+        return web.json_response({"ok": False}, status=400)
+    if d - acc > h.get("radius_m", 300):
+        return web.json_response({"ok": False, "error": "far"})
+    now = time.time()
+    for k in [k for k, e in PASSES.items() if e < now]:
+        PASSES.pop(k, None)
+    tok = secrets.token_urlsafe(16)
+    PASSES[tok] = now + PASS_HOURS * 3600
+    return web.json_response({"ok": True, "pass": tok, "hours": PASS_HOURS})
+
+
+async def api_sethome(req):
+    """the owner, standing at the show, sets its spot (needs the Kulp's key)"""
+    try:
+        b = await req.json()
+        if not secrets.compare_digest(str(b.get("key", "")), KEY):
+            raise web.HTTPForbidden()
+        if b.get("off"):
+            HOME_FILE.unlink(missing_ok=True)
+            return web.json_response({"ok": True, "off": True})
+        HOME_FILE.write_text(json.dumps({"lat": float(b["lat"]), "lon": float(b["lon"]),
+                                         "radius_m": int(b.get("radius_m", 300))}))
+    except web.HTTPForbidden:
+        raise
+    except Exception:
+        return web.json_response({"ok": False}, status=400)
+    return web.json_response({"ok": True})
 
 
 # ------------------------------------------------------------------ the Kulp
@@ -163,6 +241,8 @@ def main():
     app.router.add_get("/lights/ws/kulp", ws_kulp)
     app.router.add_get("/lights/api/state", api_state)
     app.router.add_post("/lights/api/vote", api_vote)
+    app.router.add_post("/lights/api/here", api_here)
+    app.router.add_post("/lights/api/sethome", api_sethome)
     app.router.add_get("/lights", lambda r: web.HTTPFound("/lights/"))
     app.router.add_get("/lights/", lambda r: web.FileResponse(HERE / "web" / "index.html"))
     app.router.add_static("/lights/", HERE / "web")
